@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>八字命理 · AI 解读</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="bg-pattern"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-logo">命</span>
+    <div class="brand-text">
+      <h1>八字命理 · AI 解读</h1>
+      <p>免费开源排盘 · 输入生辰即出命盘</p>
+    </div>
+  </div>
+  <button class="btn-ghost" id="btnConfig">⚙ 接口设置</button>
+</header>
+
+<main class="container">
+  <!-- 左侧：输入区 -->
+  <section class="panel input-panel">
+    <h2 class="panel-title"><span class="dot"></span>输入生辰八字</h2>
+
+    <form id="fortuneForm">
+      <div class="field">
+        <label>姓名（可选）</label>
+        <input type="text" id="name" placeholder="请输入姓名" maxlength="10">
+      </div>
+
+      <div class="field">
+        <label>性别</label>
+        <div class="gender-group">
+          <label class="gender-option">
+            <input type="radio" name="gender" value="male" checked>
+            <span>乾造 · 男</span>
+          </label>
+          <label class="gender-option">
+            <input type="radio" name="gender" value="female">
+            <span>坤造 · 女</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>出生日期（公历）</label>
+        <input type="date" id="birthDate">
+      </div>
+
+      <div class="field">
+        <label>出生时辰</label>
+        <select id="birthHour">
+          <option value="0">子时 (23:00 - 00:59)</option>
+          <option value="2">丑时 (01:00 - 02:59)</option>
+          <option value="4">寅时 (03:00 - 04:59)</option>
+          <option value="6">卯时 (05:00 - 06:59)</option>
+          <option value="8">辰时 (07:00 - 08:59)</option>
+          <option value="10">巳时 (09:00 - 10:59)</option>
+          <option value="12" selected>午时 (11:00 - 12:59)</option>
+          <option value="14">未时 (13:00 - 14:59)</option>
+          <option value="16">申时 (15:00 - 16:59)</option>
+          <option value="18">酉时 (17:00 - 18:59)</option>
+          <option value="20">戌时 (19:00 - 20:59)</option>
+          <option value="22">亥时 (21:00 - 22:59)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>分钟（可选，精确排盘用）</label>
+        <input type="number" id="birthMinute" min="0" max="59" value="0" placeholder="0-59">
+      </div>
+
+      <div class="field">
+        <label>想算什么问题（可选）</label>
+        <textarea id="question" rows="3" placeholder="例如：我今年的财运如何？事业发展方向？何时适合结婚？"></textarea>
+      </div>
+
+      <button type="submit" class="btn-primary" id="btnSubmit">
+        <span class="btn-text">开 始 排 盘</span>
+        <span class="btn-loading" hidden>推演中…</span>
+      </button>
+    </form>
+
+    <div class="disclaimer">
+      命理结果仅供娱乐参考，请理性看待，不构成任何专业建议。
+    </div>
+  </section>
+
+  <!-- 右侧：结果区 -->
+  <section class="panel result-panel">
+    <h2 class="panel-title"><span class="dot"></span>命理推演结果</h2>
+
+    <div id="emptyState" class="empty-state">
+      <div class="empty-icon">命</div>
+      <p>填写左侧出生信息</p>
+      <p class="empty-sub">点击「开始排盘」即可生成你的专属命盘与解读</p>
+    </div>
+
+    <div id="resultContent" hidden>
+      <!-- 排盘结果 -->
+      <div class="chart-section">
+        <h3 class="sub-title">八字排盘</h3>
+        <div class="chart-info" id="chartInfo"></div>
+        <div class="chart-table" id="chartTable"></div>
+        <div class="wuxing-bar" id="wuxingBar"></div>
+        <div class="dayun" id="dayunList"></div>
+      </div>
+
+      <!-- 模型推演 -->
+      <div class="answer-section">
+        <h3 class="sub-title">命理详解</h3>
+        <div class="answer-box" id="answerBox">
+          <div class="answer-loading" id="answerLoading">
+            <div class="spinner"></div>
+            <p>正在推演你的命局…</p>
+          </div>
+          <div class="answer-source" id="answerSource" style="font-size:12px;margin-bottom:10px;color:#b8a88f;"></div>
+          <div class="answer-text markdown-body" id="answerText"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 配置弹窗 -->
+<div class="modal" id="configModal" hidden>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>接口设置</h3>
+      <button class="modal-close" id="btnCloseModal">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>API 地址（base_url，OpenAI 兼容接口）</label>
+        <input type="text" id="cfgBaseUrl" placeholder="例如 https://api.deepseek.com/v1">
+        <p class="hint">留空则<b>自动尝试免费大模型</b>，失败时降级内置本地引擎（保证始终可用）。<br>填自己的 Key（DeepSeek、豆包、通义、Kimi 等）可获得最稳定的智能解读。</p>
+      </div>
+      <div class="field">
+        <label>模型名称</label>
+        <input type="text" id="cfgModel" value="deepseek-chat">
+        <p class="hint">填了 API 地址后，此处填对应模型名（DeepSeek 填 deepseek-chat，豆包填 doubao-pro-32k）。</p>
+      </div>
+      <div class="field">
+        <label>API Key（如需要）</label>
+        <input type="text" id="cfgApiKey" placeholder="留空表示无需密钥">
+      </div>
+      <div class="field">
+        <label>排盘引擎来源（免费开源）</label>
+        <a href="https://github.com/Brhiza/mingyu" target="_blank" class="github-link">
+          github.com/Brhiza/mingyu（命语 · AGPL 开源）↗
+        </a>
+        <p class="hint">排盘由 mingyu-core 本地计算，完全免费、无需联网、无需密钥。</p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="btnTestConn">测试连接</button>
+        <button class="btn-primary btn-save" id="btnSaveConfig">保存</button>
+      </div>
+      <div class="test-result" id="testResult"></div>
+    </div>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

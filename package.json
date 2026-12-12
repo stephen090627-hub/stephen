@@ -1,0 +1,23 @@
+{
+  "name": "mingli-fortune-app",
+  "version": "2.0.0",
+  "description": "真一 · Mingli 命理算命软件 - 免费开源排盘（mingyu-core）+ 任意大模型解读",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "mingli",
+    "bazi",
+    "fortune",
+    "命理",
+    "八字",
+    "mingyu"
+  ],
+  "license": "MIT",
+  "author": "",
+  "dependencies": {
+    "mingyu-core": "^0.4.3"
+  }
+}
