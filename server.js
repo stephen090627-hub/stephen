@@ -12,11 +12,11 @@ const { URL } = require('url');
 const PORT = process.env.PORT || 8788;
 
 // 默认 API 配置（前端可改）
-// 默认尝试免费免密钥接口，失败自动降级本地规则引擎（保证始终可用）
+// 默认接 DeepSeek 大模型；apiKey 优先从环境变量读取（避免硬编码泄露到公开仓库）
 const DEFAULT_CONFIG = {
-  baseUrl: '',   // 留空 = 自动尝试免费备用接口；也可填自己的 Key 接口，如 https://api.deepseek.com/v1
-  model: 'deepseek-chat',
-  apiKey: '',
+  baseUrl: process.env.LLM_BASE_URL || 'https://api.deepseek.com/v1',
+  model: process.env.LLM_MODEL || 'deepseek-chat',
+  apiKey: process.env.DEEPSEEK_API_KEY || '',
 };
 
 const MIME = {
@@ -127,7 +127,11 @@ async function handleFortune(req, res) {
   try {
     const data = await readBody(req);
     const { birth, config } = data;
+    // 前端传空 apiKey/baseUrl 时不覆盖后端默认值（后端 Key 来自环境变量）
     const cfg = { ...DEFAULT_CONFIG, ...config };
+    if (!cfg.apiKey && DEFAULT_CONFIG.apiKey) cfg.apiKey = DEFAULT_CONFIG.apiKey;
+    if (!cfg.baseUrl && DEFAULT_CONFIG.baseUrl) cfg.baseUrl = DEFAULT_CONFIG.baseUrl;
+    if (!cfg.model) cfg.model = DEFAULT_CONFIG.model;
 
     const mod = await getPaipanModule();
     const result = mod.paipan(birth);
@@ -163,6 +167,8 @@ async function handleTestConnection(req, res) {
   try {
     const data = await readBody(req);
     const config = { ...DEFAULT_CONFIG, ...data };
+    if (!config.apiKey && DEFAULT_CONFIG.apiKey) config.apiKey = DEFAULT_CONFIG.apiKey;
+    if (!config.baseUrl && DEFAULT_CONFIG.baseUrl) config.baseUrl = DEFAULT_CONFIG.baseUrl;
     if (!config.baseUrl || !config.baseUrl.trim()) {
       return sendJson(res, 200, { ok: true, message: '未配置 API 地址，将使用内置的本地规则解读引擎（开箱即用，无需联网）。', detail: '' });
     }

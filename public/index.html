@@ -140,17 +140,17 @@
     <div class="modal-body">
       <div class="field">
         <label>API 地址（base_url，OpenAI 兼容接口）</label>
-        <input type="text" id="cfgBaseUrl" placeholder="例如 https://api.deepseek.com/v1">
-        <p class="hint">留空则<b>自动尝试免费大模型</b>，失败时降级内置本地引擎（保证始终可用）。<br>填自己的 Key（DeepSeek、豆包、通义、Kimi 等）可获得最稳定的智能解读。</p>
+        <input type="text" id="cfgBaseUrl" placeholder="https://api.deepseek.com/v1">
+        <p class="hint">已默认接好<b>DeepSeek 大模型</b>（服务端统一配置，无需你填）。<br>若想用自己的 Key 或换其他模型，在此修改即可；留空则降级内置本地引擎。</p>
       </div>
       <div class="field">
         <label>模型名称</label>
         <input type="text" id="cfgModel" value="deepseek-chat">
-        <p class="hint">填了 API 地址后，此处填对应模型名（DeepSeek 填 deepseek-chat，豆包填 doubao-pro-32k）。</p>
+        <p class="hint">DeepSeek 填 deepseek-chat，豆包填 doubao-pro-32k，通义填 qwen-plus 等。</p>
       </div>
       <div class="field">
         <label>API Key（如需要）</label>
-        <input type="text" id="cfgApiKey" placeholder="留空表示无需密钥">
+        <input type="text" id="cfgApiKey" placeholder="留空则使用服务端统一配置的 Key">
       </div>
       <div class="field">
         <label>排盘引擎来源（免费开源）</label>

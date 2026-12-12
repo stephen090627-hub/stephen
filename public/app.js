@@ -7,7 +7,7 @@ function getConfig() {
   if (saved) {
     try { return JSON.parse(saved); } catch (e) {}
   }
-  return { baseUrl: '', model: 'deepseek-chat', apiKey: '' };
+  return { baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat', apiKey: '' };
 }
 
 function saveConfig(cfg) {
