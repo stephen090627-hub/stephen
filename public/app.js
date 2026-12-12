@@ -14,8 +14,43 @@ function saveConfig(cfg) {
   localStorage.setItem('mingli_config', JSON.stringify(cfg));
 }
 
-// 设置默认日期
-document.getElementById('birthDate').value = '1990-01-01';
+// ===== 出生日期：年/月/日 三栏下拉（移动端友好）=====
+function fillDays() {
+  const year = parseInt(document.getElementById('birthYear').value);
+  const month = parseInt(document.getElementById('birthMonth').value);
+  const daysInMonth = new Date(year, month, 0).getDate(); // 该月天数
+  const daySel = document.getElementById('birthDay');
+  const prev = parseInt(daySel.value) || 1;
+  let html = '';
+  for (let d = 1; d <= daysInMonth; d++) {
+    html += `<option value="${d}">${d} 日</option>`;
+  }
+  daySel.innerHTML = html;
+  daySel.value = Math.min(prev, daysInMonth);
+}
+
+function initDateSelects() {
+  const yearSel = document.getElementById('birthYear');
+  const monthSel = document.getElementById('birthMonth');
+  const nowYear = new Date().getFullYear();
+  let yHtml = '';
+  for (let y = nowYear; y >= 1920; y--) {
+    yHtml += `<option value="${y}" ${y === 1990 ? 'selected' : ''}>${y} 年</option>`;
+  }
+  yearSel.innerHTML = yHtml;
+
+  let mHtml = '';
+  for (let m = 1; m <= 12; m++) {
+    mHtml += `<option value="${m}" ${m === 1 ? 'selected' : ''}>${m} 月</option>`;
+  }
+  monthSel.innerHTML = mHtml;
+
+  fillDays();
+  yearSel.addEventListener('change', fillDays);
+  monthSel.addEventListener('change', fillDays);
+}
+
+initDateSelects();
 
 // 表单提交
 document.getElementById('fortuneForm').addEventListener('submit', async (e) => {
@@ -23,17 +58,12 @@ document.getElementById('fortuneForm').addEventListener('submit', async (e) => {
 
   const name = document.getElementById('name').value.trim();
   const gender = document.querySelector('input[name="gender"]:checked').value;
-  const birthDate = document.getElementById('birthDate').value;
+  const year = parseInt(document.getElementById('birthYear').value);
+  const month = parseInt(document.getElementById('birthMonth').value);
+  const day = parseInt(document.getElementById('birthDay').value);
   const hour = parseInt(document.getElementById('birthHour').value);
   const minute = parseInt(document.getElementById('birthMinute')?.value || '0');
   const question = document.getElementById('question').value.trim();
-
-  if (!birthDate) {
-    alert('请选择出生日期');
-    return;
-  }
-
-  const [year, month, day] = birthDate.split('-').map(Number);
 
   const birth = { name, gender, year, month, day, hour, minute, question };
 
