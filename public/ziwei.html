@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071827">
+<title>紫微斗数 · 见山</title>
+<link rel="icon" href="/static/seal.svg">
+<link rel="preload" href="/static/night.webp" as="image">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="ziwei">
+<header class="topbar">
+  <a class="brand" href="/" aria-label="见山，返回首页"><span class="brand-logo">山</span><span class="brand-text">见山</span></a>
+  <nav><a href="/" class="btn-ghost">返回首页</a><a href="/paipan" class="btn-ghost">八字排盘</a></nav>
+</header>
+<main class="container">
+  <section class="panel input-panel">
+    <p class="eyebrow">问心渡　·　观星</p>
+    <h1>紫微斗数</h1>
+    <p class="subline">排一张十二宫星盘，看看命宫与哪几颗星相遇。</p>
+    <form id="chartForm">
+      <fieldset class="field"><legend>排盘性别</legend>
+        <div class="gender-group">
+          <label class="gender-option"><input type="radio" name="gender" value="male" checked><span>男</span></label>
+          <label class="gender-option"><input type="radio" name="gender" value="female"><span>女</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="field"><legend>出生日期（公历）</legend>
+        <div class="date-group">
+          <select id="birthYear" aria-label="出生年份"></select>
+          <select id="birthMonth" aria-label="出生月份"></select>
+          <select id="birthDay" aria-label="出生日"></select>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="birthHour">出生时辰</label>
+        <select id="birthHour"></select>
+      </div>
+      <button class="btn-primary" type="submit" id="cast">起 星 盘　✦</button>
+      <p role="alert" class="fail" id="error"></p>
+    </form>
+    <div class="disclaimer">生辰仅送至本站排盘，不传给大模型。按所填当地钟表时间计算，不校正真太阳时。</div>
+    <details class="guide"><summary>排盘规则与《天纪》读法</summary>
+      <p>以 iztro 默认安星法排本命盘。农历正月初一分年，闰月前十五日按本月、十六日起按下月。晚子时从 23 点起按次日排，各派分界可能不同。宫位中的年龄段为大限虚岁。</p>
+      <p>借鉴倪海厦《天纪》把天、地、人放在一起看的思路。本站把星曜当作观察起点，再看身处的环境，最后选一件能做的事。文字和互动为见山原创，非原课复刻。</p>
+      <p>星曜旁的禄、权、科、忌为生年四化，点宫位可查看。命盘供民俗文化体验，不能预测人生或用作决策依据。</p>
+    </details>
+  </section>
+  <section class="panel result-panel" aria-label="紫微命盘">
+    <div class="empty-state" id="emptyState">
+      <div class="orb sky-orb" aria-hidden="true"><span>紫微</span></div>
+      <h2>一宫，牵动四方</h2>
+      <p>从命宫出发，循着星光，<br>读财帛、官禄与迁移三宫。</p>
+    </div>
+    <div id="resultContent" tabindex="-1" hidden>
+      <div class="chart-heading"><h2>十二宫 · 本命盘</h2><button type="button" class="btn-ghost" id="toLife">回到命宫</button></div>
+      <p id="brief" class="meta"></p>
+      <div id="wheel" class="wheel" aria-label="点选一个宫位" role="group"></div>
+      <p class="legend">点任一宫位　<span>◆ 本宫</span>　<i>◇ 三合</i>　<b>◉ 对宫</b></p>
+      <div id="reading" aria-live="polite"></div>
+      <p class="disclaimer">从星曜、环境、行动三处读盘。仅供民俗文化体验。</p>
+    </div>
+  </section>
+</main>
+<script src="/static/birth.js"></script>
+<script src="/static/ziwei.js"></script>
+</body></html>

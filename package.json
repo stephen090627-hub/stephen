@@ -18,6 +18,7 @@
   "license": "MIT",
   "author": "",
   "dependencies": {
+    "iztro": "2.6.5",
     "mingyu-core": "^0.4.3"
   }
 }

@@ -3,33 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>八字命理 · AI 解读</title>
+<title>八字排盘 · 见山</title>
+<meta name="theme-color" content="#071827">
+<link rel="preload" href="/static/night.webp" as="image">
 <link rel="icon" href="/static/seal.svg">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<div class="bg-pattern"></div>
-
 <header class="topbar">
-  <div class="brand">
-    <span class="brand-logo">命</span>
-    <div class="brand-text">
-      <h1>八字命理 · AI 解读</h1>
-      <p>免费开源排盘 · 输入生辰即出命盘</p>
-    </div>
-  </div>
-  <nav><a href="/" class="btn-ghost">← 见山首页</a> <button class="btn-ghost" id="btnConfig">接口设置</button></nav>
+  <a class="brand" href="/" aria-label="见山，返回首页"><span class="brand-logo">山</span><span class="brand-text">见山</span></a>
+  <nav><a href="/" class="btn-ghost">返回首页</a><a href="/ziwei" class="btn-ghost">紫微斗数</a><button class="btn-ghost" id="btnConfig">接口设置</button></nav>
 </header>
-
 <main class="container">
   <!-- 左侧：输入区 -->
   <section class="panel input-panel">
-    <h2 class="panel-title"><span class="dot"></span>输入生辰八字</h2>
+    <p class="eyebrow">问心渡　·　四柱</p>
+    <h1>八字排盘</h1>
+    <p class="subline">从出生年月日时，读四柱、五行与大运。</p>
 
     <form id="fortuneForm">
       <div class="field">
-        <label>姓名（可选）</label>
-        <input type="text" id="name" placeholder="请输入姓名" maxlength="10">
+        <label for="name">称呼（可选）</label>
+        <input type="text" id="name" placeholder="写一个昵称" maxlength="10">
       </div>
 
       <div class="field">
@@ -49,42 +44,24 @@
       <div class="field">
         <label>出生日期（公历）</label>
         <div class="date-group">
-          <select id="birthYear" class="date-select"></select>
-          <select id="birthMonth" class="date-select"></select>
-          <select id="birthDay" class="date-select"></select>
+          <select id="birthYear" aria-label="出生年份" class="date-select"></select>
+          <select id="birthMonth" aria-label="出生月份" class="date-select"></select>
+          <select id="birthDay" aria-label="出生日" class="date-select"></select>
         </div>
       </div>
 
       <div class="field">
-        <label>出生时辰</label>
-        <select id="birthHour">
-          <option value="0">子时 (23:00 - 00:59)</option>
-          <option value="2">丑时 (01:00 - 02:59)</option>
-          <option value="4">寅时 (03:00 - 04:59)</option>
-          <option value="6">卯时 (05:00 - 06:59)</option>
-          <option value="8">辰时 (07:00 - 08:59)</option>
-          <option value="10">巳时 (09:00 - 10:59)</option>
-          <option value="12" selected>午时 (11:00 - 12:59)</option>
-          <option value="14">未时 (13:00 - 14:59)</option>
-          <option value="16">申时 (15:00 - 16:59)</option>
-          <option value="18">酉时 (17:00 - 18:59)</option>
-          <option value="20">戌时 (19:00 - 20:59)</option>
-          <option value="22">亥时 (21:00 - 22:59)</option>
-        </select>
+        <label for="birthHour">出生时间（当地钟表时间）</label>
+        <div class="time-group"><select id="birthHour"></select>
+        <label class="minutes"><input type="number" id="birthMinute" aria-label="出生分钟" min="0" max="59" value="0" placeholder="0–59">分</label></div>
       </div>
-
       <div class="field">
-        <label>分钟（可选，精确排盘用）</label>
-        <input type="number" id="birthMinute" min="0" max="59" value="0" placeholder="0-59">
-      </div>
-
-      <div class="field">
-        <label>想算什么问题（可选）</label>
-        <textarea id="question" rows="3" placeholder="例如：我今年的财运如何？事业发展方向？何时适合结婚？"></textarea>
+        <label for="question">想了解什么（可选）</label>
+        <textarea id="question" rows="2" maxlength="350" placeholder="想了解自己的做事习惯，或和人相处的方式…"></textarea>
       </div>
 
       <button type="submit" class="btn-primary" id="btnSubmit">
-        <span class="btn-text">开 始 排 盘</span>
+        <span class="btn-text">排 四 柱　✦</span>
         <span class="btn-loading" hidden>推演中…</span>
       </button>
     </form>
@@ -96,22 +73,19 @@
 
   <!-- 右侧：结果区 -->
   <section class="panel result-panel">
-    <h2 class="panel-title"><span class="dot"></span>命理推演结果</h2>
-
     <div id="emptyState" class="empty-state">
-      <div class="empty-icon">命</div>
-      <p>请填写出生信息</p>
-      <p class="empty-sub">点击「开始排盘」即可生成你的专属命盘与解读</p>
+      <div class="orb" aria-hidden="true"><span>四柱</span></div>
+      <h2>四时有序，岁月成章</h2>
+      <p>填好生辰，轻点「排四柱」，<br>在这里查看命盘和解读。</p>
     </div>
-
     <div id="resultContent" hidden>
-      <!-- 排盘结果 -->
+<!-- 排盘结果 -->
       <div class="chart-section">
-        <h3 class="sub-title">八字排盘</h3>
+        <h2 class="sub-title">四柱 · 命盘</h2>
         <div class="chart-info" id="chartInfo"></div>
         <div class="chart-table" id="chartTable"></div>
-        <div class="wuxing-bar" id="wuxingBar"></div>
-        <div class="dayun" id="dayunList"></div>
+        <h3 class="sub-title">五行分布</h3><p class="meta">实心表示命盘中有该五行，金框标出较旺的五行。</p><div class="wuxing-bar" id="wuxingBar"></div>
+        <h3 class="sub-title">十年大运</h3><div class="dayun" id="dayunList"></div>
       </div>
 
       <!-- 模型推演 -->
@@ -122,8 +96,8 @@
             <div class="spinner"></div>
             <p>正在推演你的命局…</p>
           </div>
-          <div class="answer-source" id="answerSource" style="font-size:12px;margin-bottom:10px;color:#b8a88f;"></div>
-          <div class="answer-text markdown-body" id="answerText"></div>
+          <div class="answer-source" id="answerSource"></div>
+          <div class="answer-text markdown-body" id="answerText" aria-live="polite"></div>
         </div>
       </div>
     </div>
@@ -168,6 +142,7 @@
   </div>
 </div>
 
+<script src="/static/birth.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>

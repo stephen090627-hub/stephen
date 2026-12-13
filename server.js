@@ -77,8 +77,21 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && ['/paipan','/paipan/'].includes(pathname)) {
     return serveStatic(res, '/index.html');
   }
+  if(req.method==='GET' && ['/ziwei','/ziwei/'].includes(pathname)) {
+    return serveStatic(res, '/ziwei.html');
+  }
+  if(req.method==='POST' && pathname==='/api/ziwei') {
+    let data;
+    try { data=await readBody(req); }
+    catch { return sendJson(res,400,{error:'请填写有效的公历日期和时间'}); }
+    try { return sendJson(res,200,{result:require('./ziwei').natal(data)}); }
+    catch(err) {
+      if(err instanceof RangeError) return sendJson(res,400,{error:'请核对公历日期、时间和性别'});
+      return sendJson(res,500,{error:'这次星盘未能生成，请稍后重试'});
+    }
+  }
   if (req.method === 'GET' && pathname === '/healthz') {
-    return sendJson(res, 200, {ok:true, version:'jianshan-night-1'});
+    return sendJson(res, 200, {ok:true, version:'jianshan-night-2'});
   }
   if (req.method === 'POST' && pathname === '/api/insight') {
     let card;

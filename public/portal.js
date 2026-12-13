@@ -5,6 +5,7 @@ const labels=['心愿','情缘','前程'];
 const num=n=>String(n).padStart(2,'0');
 function safeItem(v){
  return v&&Number.isFinite(v.time)&&(v.kind==='lot'&&Number.isInteger(v.slot)&&v.slot>=0&&v.slot<7&&[0,1,2].includes(v.topic)&&Array.isArray(v.trace)&&v.trace.length<=500&&v.trace.every(x=>Number.isInteger(x)&&x>=0&&x<pegs.length)
+ ||v.kind==='mbti'&&mountainType.valid(v.answers)
  ||v.kind==='quiz'&&Array.isArray(v.answers)&&[12,13].includes(v.answers.length)&&v.answers.every((x,i)=>Number.isInteger(x)&&x>=0&&x<(survey[i]||tie)[3].length)&&verdict(v.answers.slice(0,12)).split===(v.answers.length===13))
 }
 try{const saved=JSON.parse(localStorage.getItem(storageKey)||'[]');if(Array.isArray(saved))sessionItems=saved.filter(safeItem).slice(0,80)}catch{persistent=false}
@@ -14,7 +15,7 @@ function icon(key){
 }
 function sigil(flora){
  let petals='';
- if(flora){for(let j=0;j<12;j++)petals+='<path transform="rotate('+j*30+' 40 40)" d="M40 35Q30 27 40 14Q50 27 40 35Z"/>';petals+='<circle cx="40" cy="40" r="6" fill="#e6ae5b"/>'}
+ if(flora){for(let j=0;j<16;j++)petals+='<path transform="rotate('+j*22.5+' 40 40)" d="M40 35Q30 27 40 14Q50 27 40 35Z"/>';petals+='<circle cx="40" cy="40" r="6" fill="#e6ae5b"/>'}
  else{petals='<path d="M18 51Q33 64 56 38T38 19Q20 24 22 45Q29 60 52 59" stroke-dasharray="2 3"/><circle cx="46" cy="31" r="10" fill="#e8a850"/><circle cx="43" cy="28" r="3" fill="#fff3b1"/>';for(let j=0;j<3;j++)for(let k=0;k<=j;k++)petals+='<circle cx="'+(34+11*k-j*5)+'" cy="'+(39+j*8)+'" r="2.6" fill="currentColor"/>'}
  return '<svg class="dooricon" viewBox="0 0 80 80" stroke="currentColor" stroke-width="1.3" fill="none" aria-hidden="true"><circle cx="40" cy="40" r="36"/><circle cx="40" cy="40" r="32" stroke-dasharray="1 3"/>'+petals+'</svg>'
 }
@@ -41,11 +42,22 @@ function setPage(mode,html){
  if(sheet.open)sheet.close();cancelAnimationFrame(raf);clearTimeout(pending);playing=false;
  document.body.dataset.mode=mode;scene.innerHTML=html;scene.querySelector('h1').focus({preventScroll:true});window.scrollTo(0,0)
 }
+function chartIcon(stars){
+ const art=stars
+  ? '<path d="M17 34L26 22L39 31L48 24L55 37L45 49L56 60M39 31L35 52L45 49"/>'+[[17,34],[26,22],[39,31],[48,24],[55,37],[45,49],[56,60],[35,52]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="2.6" fill="currentColor"/>').join('')
+  : '<circle cx="40" cy="40" r="13"/><path d="M40 27a6.5 6.5 0 0 1 0 13a6.5 6.5 0 0 0 0 13A13 13 0 0 0 40 27Z" fill="currentColor"/>'+Array.from({length:8},(_,i)=>'<path transform="rotate('+45*i+' 40 40)" d="M33 15h14M33 19h'+(i%2?'5m4 0h5':'14')+'M33 23h'+(i%3?'14':'5m4 0h5')+'"/>').join('');
+ return '<svg class="dooricon" viewBox="0 0 80 80" stroke="currentColor" stroke-width="1.35" fill="none" aria-hidden="true"><circle cx="40" cy="40" r="36"/><circle cx="40" cy="40" r="32" stroke-dasharray="1 3"/>'+art+'</svg>';
+}
 function home(){
  active=null;
- setPage('home','<section class="view home inner"><div class="kicker">一 念 入 山</div><h1 tabindex="-1">今夜，想问什么？</h1><p class="lead">让一颗弹珠问事，或用十二道题问心。</p><div class="doors">'+
- button('game',sigil(false)+'<span><strong>弹弹乐 · 求一签</strong><small>心中默念，拉杆发射，揭签成符</small></span><span class="arrow">→</span>','door')+
- button('quiz',sigil(true)+'<span><strong>二十四节气人格</strong><small>从生活里的选择，看看你像哪个节气</small></span><span class="arrow">→</span>','door')+'</div></section>')
+ function door(icon,title,desc){
+   return icon+'<span><strong>'+title+'</strong><small>'+desc+'</small></span><span class="arrow">→</span>'
+ }
+ setPage('home','<section class="view home inner"><div class="kicker">一 念 入 山</div><h1 tabindex="-1">今夜，想问什么？</h1><p class="lead">求一支签，读一读自己，或从生辰看星辰。</p><div class="doors">'+
+ button('game',door(sigil(false),'弹弹乐 · 求一签','心中默念，拉杆发射，揭签成符'),'door')+
+ button('quiz',door(sigil(true),'MBTI 十六型人格','20 道山行情境题，读懂四个字母'),'door')+
+ '<a class="door" href="/paipan">'+door(chartIcon(false),'八字排盘','排四柱，观五行，读十年大运')+'</a>'+
+ '<a class="door" href="/ziwei">'+door(chartIcon(true),'紫微斗数','点亮十二宫，合看三方四正')+'</a></div></section>')
 }
 function game(){
  active=null;run=null;power=0;
@@ -99,35 +111,53 @@ function game(){
  handle.addEventListener('click',e=>{if(e.detail===0)auto()});
  document.querySelector('[data-go="fire"]').addEventListener('click',auto);paint(0)
 }
-function ask(){
- const i=answers.length,q=survey[i]||tie;
- setPage('quiz','<section class="view inner question"><div class="row"><div class="kicker">节 气 人 格</div><div class="counter">'+(i<12?num(i+1)+' <small>/ 12</small>':'<small>加试 · 最后一题</small>')+'</div></div>'+
- '<div class="meter"><b style="width:'+((i+1)/12*100)+'%"></b></div><h1 tabindex="-1">'+q[1]+'<br><b>'+q[2]+'</b></h1><div class="choices">'+
- q[3].map((txt,i)=>button('choose'+i,'<i>'+'ABC'[i]+'</i><span>'+txt+'</span><em>→</em>','choice')).join('')+
- '</div><div class="row back">'+button('prev',i?'← 上一题':'← 回到渡口')+'<span class="small">选最像你的，没有标准答案</span></div></section>')
+function ask(previous){
+ const i=answers.length, total=mountainType.questions.length;
+ const [,sceneText,question,...choices]=mountainType.questions[i];
+ const chapter=['启程','入山','赶集','归舟'][Math.floor(i/5)];
+ setPage('quiz','<section class="view inner question"><div class="row"><div class="kicker">MBTI · '+chapter+'</div><div class="counter">'+num(i+1)+' <small>/ '+total+'</small></div></div>'+
+ '<div class="meter"><b style="width:'+((i+1)/total*100)+'%"></b></div><h1 tabindex="-1"><span class="scene-intro">'+sceneText+'</span><b>'+question+'</b></h1><div class="choices">'+
+ choices.map((txt,j)=>button('choose'+j,'<i>'+'AB'[j]+'</i><span>'+txt+'</span><em>'+(previous===j?'上次选择':'→')+'</em>',previous===j?'choice prior':'choice')).join('')+
+ '</div><div class="row back">'+button('prev',i?'← 上一题':'← 回到渡口')+'<span class="small">选平常更自然的做法</span></div><p class="small origin">见山原创趣味问答，非官方 MBTI® 测评。</p></section>')
 }
 function choose(index){
- const q=survey[answers.length]||tie;if(index>=q[3].length)return;
+ if(![0,1].includes(index)||answers.length>=mountainType.questions.length)return;
  answers.push(index);note(tones[answers.length%6],.44);
- if(answers.length<12||verdict(answers).split)ask();
- else{chord();showItem({kind:'quiz',time:Date.now(),answers:answers.slice()})}
+ if(answers.length<mountainType.questions.length)ask();
+ else{chord();showItem({kind:'mbti',time:Date.now(),answers:answers.slice()})}
 }
-function itemLabel(v){return v.kind==='lot'?slips[v.slot][1]+'符 · '+slips[v.slot][0]:profiles[verdict(v.answers).index].slice(0,2).join(' · ')}
+function itemLabel(v){
+ if(v.kind==='lot')return slips[v.slot][1]+'符 · '+slips[v.slot][0];
+ const profile=v.kind==='mbti'?mountainType.score(v.answers).card:profiles[verdict(v.answers).index];
+ return profile.slice(0,2).join(' · ')
+}
+function typeBreakdown(){
+ const r=mountainType.score(active.answers);
+ const blocks=r.rows.map(({topic,pair,left,right,count,picks,letter,name,detail})=>
+  '<div class="score"><b>'+letter+' · '+name+'</b>　'+topic+'<div class="split"><span>'+pair[0]+' '+left+' '+count+'</span><div class="ratio"><i style="width:'+count*20+'%"></i></div><span>'+(5-count)+' '+right+' '+pair[1]+'</span></div>'+
+  '<div>'+detail+'</div>'+(count===2||count===3?'<div class="small">两侧只差一票，换个情境也可能有不同选择。</div>':'')+
+  '<details><summary>查看这 5 次选择</summary>'+picks.map(p=>'<p class="small">第 '+p.seq+' 题 · '+p.scene+'<br><b>'+p.letter+'</b>　'+p.text+'</p>').join('')+'</details></div>'
+ ).join('');
+ modal(r.code+' 是怎么算的？','<p>每个维度有 5 题，每题给一侧记一票。四组中票数较多的字母，依次拼成你的类型。票数只描述本次选择，不能衡量能力。</p>'+blocks+button('dismiss','看懂了','gold'))
+}
 function saved(v){return sessionItems.some(x=>x.time===v.time)}
 function showItem(v){
- active=v;let lot=v.kind==='lot',result=lot?null:verdict(v.answers);
- const item=lot?slips[v.slot]:profiles[result.index],cardTitle=lot?item[1]+'符':item[0]+' · '+item[1];
- const sub=lot?('问'+subjects[v.topic]+'　/　'+numbered(v.slot)+' · '+item[0]):('节 气 人 格　/　'+num(result.index+1)+' · 24');
+ active=v;
+ const lot=v.kind==='lot', modern=v.kind==='mbti';
+ const result=lot?null:modern?mountainType.score(v.answers):verdict(v.answers);
+ const item=lot?slips[v.slot]:modern?result.card:profiles[result.index],cardTitle=lot?item[1]+'符':item[0]+' · '+item[1];
+ const sub=lot?('问'+subjects[v.topic]+'　/　'+numbered(v.slot)+' · '+item[0]):modern?'十六型人格　/　山行记':'旧藏 · 节气人格';
  const details=lot?item[5+v.topic][0]:item[3],act=lot?item[5+v.topic][1]:item[4];
- let tags=lot?'':'<div class="tags">'+result.traits.map((a,k)=>'<span>'+facets[k][a]+'</span>').join('')+'</div>';
+ const tags=lot?'':modern?'<button class="tags type-tags" data-go="why" aria-label="查看四个字母和对应题目">'+result.rows.map(row=>'<span><b>'+row.letter+'</b> '+row.name+'</span>').join('')+'</button>':'<div class="tags">'+result.traits.map((a,k)=>'<span>'+facets[k][a]+'</span>').join('')+'</div>';
  let paid=saved(v);
- setPage('read','<section class="view grid reading"><div><div class="kicker">'+sub+'</div><h1 tabindex="-1">'+cardTitle+'</h1>'+
+ setPage('read','<section class="view grid reading'+(modern?' type-reading':'')+'"><div><div class="kicker">'+sub+'</div><h1 tabindex="-1">'+cardTitle+'</h1>'+
  '<p class="poem">'+item[2]+'</p>'+tags+'<p class="explain">'+details+'</p><p class="advice"><b>'+(lot?'今日宜':'试试看')+'</b>'+act+'</p>'+
  '<div class="actions">'+button('insight','✦ AI 追问','gold')+button('poster',lot?'保存符箓':'保存人格卡','mini')+button('save',paid?'已收藏 · 查看':'收藏','mini')+'</div>'+
- '<div class="linkline">'+button('why',lot?'这签怎么来的？':'为什么是我？')+button(lot?'again':'reset',lot?'再求一签':'再测一次')+button(lot?'quiz':'game',lot?'测测人格 →':'去求签 →')+'</div>'+
- '<p class="small">'+(lot?'签别是一种民俗游戏意象，不能预测吉凶。':'原创趣味自测，仅描述本次选择，不作心理评估。')+'</p></div>'+
+ '<div class="linkline">'+button('why',lot?'这签怎么来的？':modern?'看四维解读':'为什么是我？')+button(lot?'again':'reset',lot?'再求一签':'再测一次')+button(lot?'quiz':'game',lot?'测 MBTI →':'去求签 →')+'</div>'+
+ '<p class="small">'+(lot?'签别是一种民俗游戏意象，不能预测吉凶。':modern?'见山原创趣味问答，非官方 MBTI® 测评。':'旧版节气卡已保留。再测会进入十六型问答。')+'</p></div>'+
  '<figure class="card '+(lot?'':'person')+'"><button data-go="poster" aria-label="放大查看'+cardTitle+'"><canvas id="image"></canvas></button><figcaption>'+(lot?'金珠留迹 · 轻点看大图':'见山图鉴 · 轻点看大图')+'</figcaption></figure></section>');
  if(lot)drawTalisman($('image'),v.slot,v.topic,v.trace);
+ else if(modern)drawPrint($('image'),[2,0,3,3,1,2,0,3,1,1,0,2,2,0,1,3][result.index],{name:cardTitle,quote:item[2],id:result.index,type:result.code,legend:result.rows.map(x=>x.name).join(' · ')});
  else drawPersona($('image'),result.index)
 }
 let asking;
@@ -143,7 +173,7 @@ async function askMore(angle) {
  const timer = setTimeout(()=>controller.abort(), 23000);
  const payload = card.kind === 'lot'
   ? {kind:card.kind, index:card.slot, topic:card.topic, angle}
-  : {kind:card.kind, index:verdict(card.answers).index, angle};
+  : {kind:card.kind, index:card.kind==='mbti'?mountainType.score(card.answers).index:verdict(card.answers).index, angle};
  const controls = sheet.querySelectorAll('[data-go^="ask"]');
  controls.forEach((b,i)=>b.setAttribute('aria-pressed',i===angle));
  area.textContent='正在解读…';
@@ -165,6 +195,7 @@ async function askMore(angle) {
 }
 sheet.addEventListener('close',()=>{ if(asking) asking.abort() });
 function why(){
+ if(active.kind==='mbti')return typeBreakdown();
  let v=active;
  if(v.kind==='lot'){
  let changes=['这支签读作日常的小收获。','适合表达善意、把握机会。','水波平稳，留些时间观察。','借月满的意象说圆满。','「小凶」在这里是一句放慢脚步的提醒，不预示坏事。','借同舟的意象提醒你寻求协作。','「后吉」借破晓比喻耐心。'];
@@ -186,9 +217,10 @@ function saveItem(){if(saved(active))return album();
  sessionItems.unshift(active);persist();document.querySelector('[data-go="save"]').textContent='已收藏 · 查看';notify(persistent?'已收入本机收藏册':'当前浏览器仅本次有效')
 }
 function album(){
+ const codes=new Set(sessionItems.filter(s=>s.kind==='mbti').map(o=>mountainType.score(o.answers).code));
  let lots=new Set(sessionItems.filter(s=>s.kind==='lot').map(o=>o.slot)),styles=new Set(sessionItems.filter(s=>s.kind==='quiz').map(o=>verdict(o.answers).index));
- modal('我的收藏册','<p>签别 '+lots.size+' / 7　·　节气人格 '+styles.size+' / 24</p><p class="small">'+(persistent?'仅保存在这个浏览器。清除浏览器数据会丢失记录。':'当前浏览器不可保存，记录仅本次有效。')+'</p>'+
- (sessionItems.length?sessionItems.map((v,i)=>'<div class="entry">'+button('view'+i,'<b>'+itemLabel(v)+'</b><span class="small">'+new Date(v.time).toLocaleDateString('zh-CN')+'　'+(v.kind==='lot'?'问'+subjects[v.topic]:'节气人格')+'</span>','entryTitle')+button('forget'+i,'移除','quiet')+'</div>').join(''):'<p>还没有藏品。求签或完成人格问答后，可以把喜欢的卡片收进来。</p>')+button('dismiss','返回','gold'))
+ modal('我的收藏册','<p>签别 '+lots.size+' / 7　·　十六型人格 '+codes.size+' / 16'+(styles.size?'　·　节气旧藏 '+styles.size:'')+'</p><p class="small">'+(persistent?'仅保存在这个浏览器。清除浏览器数据会丢失记录。':'当前浏览器不可保存，记录仅本次有效。')+'</p>'+
+ (sessionItems.length?sessionItems.map((v,i)=>'<div class="entry">'+button('view'+i,'<b>'+itemLabel(v)+'</b><span class="small">'+new Date(v.time).toLocaleDateString('zh-CN')+'　'+(v.kind==='lot'?'问'+subjects[v.topic]:v.kind==='mbti'?'十六型人格':'节气旧藏')+'</span>','entryTitle')+button('forget'+i,'移除','quiet')+'</div>').join(''):'<p>还没有藏品。求签或完成人格问答后，可以把喜欢的卡片收进来。</p>')+button('dismiss','返回','gold'))
 }
 function act(a){
  if(a==='home')home();
@@ -197,7 +229,7 @@ function act(a){
  else if(a==='again'){topic=active.topic;game()}
  else if(a==='quiz'||a==='reset'){answers=[];note(523,.7);ask()}
  else if(a.startsWith('choose'))choose(+a.slice(6));
- else if(a==='prev'){if(!answers.length)home();else{answers.pop();ask()}}
+ else if(a==='prev'){if(!answers.length)home();else{ask(answers.pop())}}
  else if(a==='dismiss')sheet.close();
  else if(a==='album')album();
  else if(a==='save')saveItem();
@@ -205,7 +237,7 @@ function act(a){
  else if(a==='why')why();
  else if(a==='insight')insight();
  else if(a==='ask0'||a==='ask1')askMore(Number(a.slice(-1)));
- else if(a==='about')modal('渡口小记','<p><b>弹弹乐 · 求签</b><br>选一个主题，心里默念一件事。向下拖红色拉杆，松手发射。也能直接点「轻点发射」，或在签台页按空格。落槽后自动揭签。</p><p><b>二十四节气人格</b><br>回答 12 道生活题。若三种回应刚好平票，再凭直觉选一题。完成后能查看四项选择记录。</p><p class="small">签文与问答由本站创作。AI 追问由服务器按卡片和预设问题生成，可复用相同结果。仅在主动收藏后在本机保存签纹或答题选项。页脚可进入独立的八字排盘页。</p>'+button('dismiss','明白了','gold'));
+ else if(a==='about')modal('渡口小记','<p><b>弹弹乐 · 求签</b><br>选一个主题，心里默念一件事。向下拖红色拉杆，松手发射。也能直接点「轻点发射」，或在签台页按空格。落槽后自动揭签。</p><p><b>MBTI 十六型人格</b><br>跟随一次山间小旅行答 20 道原创题，看看你如何补充精力、获取信息、做决定和安排生活。每组 5 题，完成后点「看四维解读」可逐题核对。仅供自我探索，非官方测评。</p><p><b>八字排盘与紫微斗数</b><br>用公历生日和出生时间排四柱或十二宫。紫微盘中点选任一宫位，就能同时看到三合宫与对宫。</p><p class="small">签文与问答由本站创作。AI 追问由服务器按卡片和预设问题生成，可复用相同结果。仅在主动收藏后在本机保存签纹或答题选项。</p>'+button('dismiss','明白了','gold'));
  else if(a.startsWith('view'))showItem(sessionItems[+a.slice(4)]);
  else if(a.startsWith('forget')){let i=+a.slice(6);modal('移除此项收藏？','<p>'+itemLabel(sessionItems[i])+' 将从本机收藏册移除。已经下载的图片会保留。</p><div class="actions">'+button('album','取消','mini')+button('confirm'+i,'确认移除','mini')+'</div>')}
  else if(a.startsWith('confirm')){sessionItems.splice(+a.slice(7),1);persist();if(active&&!saved(active)&&$('image'))document.querySelector('[data-go="save"]').textContent='收藏';album()}

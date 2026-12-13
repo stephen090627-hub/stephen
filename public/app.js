@@ -33,54 +33,13 @@ async function personalReply(config, prompt) {
 }
 
 // ===== 出生日期：年/月/日 三栏下拉（移动端友好）=====
-function fillDays() {
-  const year = parseInt(document.getElementById('birthYear').value);
-  const month = parseInt(document.getElementById('birthMonth').value);
-  const daysInMonth = new Date(year, month, 0).getDate(); // 该月天数
-  const daySel = document.getElementById('birthDay');
-  const prev = parseInt(daySel.value) || 1;
-  let html = '';
-  for (let d = 1; d <= daysInMonth; d++) {
-    html += `<option value="${d}">${d} 日</option>`;
-  }
-  daySel.innerHTML = html;
-  daySel.value = Math.min(prev, daysInMonth);
-}
-
-function initDateSelects() {
-  const yearSel = document.getElementById('birthYear');
-  const monthSel = document.getElementById('birthMonth');
-  const nowYear = new Date().getFullYear();
-  let yHtml = '';
-  for (let y = nowYear; y >= 1920; y--) {
-    yHtml += `<option value="${y}" ${y === 1990 ? 'selected' : ''}>${y} 年</option>`;
-  }
-  yearSel.innerHTML = yHtml;
-
-  let mHtml = '';
-  for (let m = 1; m <= 12; m++) {
-    mHtml += `<option value="${m}" ${m === 1 ? 'selected' : ''}>${m} 月</option>`;
-  }
-  monthSel.innerHTML = mHtml;
-
-  fillDays();
-  yearSel.addEventListener('change', fillDays);
-  monthSel.addEventListener('change', fillDays);
-}
-
-initDateSelects();
 
 // 表单提交
 document.getElementById('fortuneForm').addEventListener('submit', async (e) => {
   e.preventDefault();
 
   const name = document.getElementById('name').value.trim();
-  const gender = document.querySelector('input[name="gender"]:checked').value;
-  const year = parseInt(document.getElementById('birthYear').value);
-  const month = parseInt(document.getElementById('birthMonth').value);
-  const day = parseInt(document.getElementById('birthDay').value);
-  const hour = parseInt(document.getElementById('birthHour').value);
-  const minute = parseInt(document.getElementById('birthMinute')?.value || '0');
+  const {gender,year,month,day,hour,minute}=readBirthFields();
   const question = document.getElementById('question').value.trim();
 
   const birth = { name, gender, year, month, day, hour, minute, question };
@@ -94,6 +53,10 @@ document.getElementById('fortuneForm').addEventListener('submit', async (e) => {
   btnLoading.hidden = false;
 
   document.getElementById('emptyState').hidden = true;
+  document.querySelector('.chart-section').hidden = true;
+  document.getElementById('answerText').textContent = '';
+  document.getElementById('answerSource').textContent = '';
+  document.getElementById('answerLoading').hidden = false;
   document.getElementById('resultContent').hidden = false;
 
   try {
@@ -107,12 +70,9 @@ document.getElementById('fortuneForm').addEventListener('submit', async (e) => {
     if (paipanData.error) throw new Error(paipanData.error);
     chartResult = paipanData.result;
     renderChart(chartResult);
+    document.querySelector('.chart-section').hidden = false;
     if (window.innerWidth <= 900) document.getElementById('resultContent').scrollIntoView({block:'start'});
 
-    // 显示答案加载
-    document.getElementById('answerText').innerHTML = '';
-    document.getElementById('answerLoading').hidden = false;
-    document.getElementById('answerSource').innerHTML = '';
 
     // 算命
     const config = getConfig();
@@ -139,9 +99,9 @@ document.getElementById('fortuneForm').addEventListener('submit', async (e) => {
       const srcEl = document.getElementById('answerSource');
       if (srcEl) {
         if (fortuneData.source === 'local') {
-          srcEl.innerHTML = '💡 本地规则引擎解读（接入大模型可获更详细分析，见右上角「接口设置」）';
+          srcEl.textContent = '本地规则解读 · 可在接口设置检查 AI 连接';
         } else {
-          srcEl.innerHTML = '⚡ AI 大模型解读';
+          srcEl.textContent = 'AI 解读 · 传统文化参考';
         }
       }
     }

@@ -69,6 +69,12 @@ test('home, scripts, paipan, fallback and invalid inputs',async t=>{
   assert((await (await get('/paipan')).text()).includes('fortuneForm'));
   assert.equal((await get('/healthz')).status,200);
   const birth={year:1990,month:1,day:1,hour:12,minute:0,gender:'male'};
+  assert(html.includes('十六型人格'));
+  assert((await (await get('/ziwei')).text()).includes('chartForm'));
+  const zi=await (await post('/api/ziwei',birth)).json();
+  assert.equal(zi.result.cells.length,12);
+  assert.equal((await post('/api/ziwei',{...birth,month:13})).status,400);
+  assert.equal((await post('/api/insight',{kind:'mbti',index:6,angle:0})).status,503);
   const chart=await (await post('/api/paipan',birth)).json();
   assert.deepEqual(chart.result.daYun[2],{ganZhi:'癸酉',startAge:29,endAge:38});
   const reply=await (await post('/api/fortune',{birth})).json();
@@ -76,4 +82,79 @@ test('home, scripts, paipan, fallback and invalid inputs',async t=>{
   assert.match(reply.answer,/癸酉\(29-38岁\)/);
   assert.equal((await post('/api/insight',{kind:'quiz',index:29,angle:0})).status,400);
   assert.equal((await post('/api/insight',{kind:'quiz',index:0,angle:0})).status,503);
+});
+
+test('20 questions, four balanced axes, all 16 personality cards and preset prompts',()=>{
+  const types=require('./public/types');
+  assert.equal(types.questions.length,20);
+  assert.equal(types.types.length,16);
+  assert.equal(new Set(types.types.map(x=>x[0])).size,16);
+  assert(!types.valid(Array(20).fill(2)));
+  assert(!types.valid(Array(19).fill(1)));
+  for(const [index,[code]] of types.types.entries()){
+    assert.match(code,/^[EI][SN][TF][JP]$/);
+    const answers=types.questions.map(([k])=>code.includes(k[0])?0:1);
+    const r=types.score(answers);
+    assert.equal(r.index,index);
+    assert.equal(r.code,code);
+    for(const row of r.rows){
+      assert.equal(row.picks.length,5);
+      assert(row.picks.every(p=>p.letter===row.letter));
+      // A 3–2 vote keeps the same preference.
+      row.picks.slice(0,2).forEach(p=>{answers[p.seq-1]=1-answers[p.seq-1]});
+    }
+    const close=types.score(answers);
+    assert.equal(close.code,code);
+    assert(close.rows.every(row=>[2,3].includes(row.count)));
+    const card=describe({kind:'mbti',index,angle:1,answers});
+    assert.equal(card.code,code);
+    assert(!('answers' in card));
+  }
+  assert.equal(describe({kind:'mbti',index:16,angle:0}),undefined);
+});
+test('ziwei, calendar boundaries, 12 houses, 14 stars and four transformations',()=>{
+  const {natal}=require('./ziwei');
+  const base={year:1990,month:1,day:1,hour:12,gender:'male'};
+  const n=natal(base);
+  assert.equal(n.phase,'土五局');
+  assert.equal(n.lifeBranch,'未');
+  assert.equal(n.cells.find(c=>c.name==='命宫').main[0].name,'天梁');
+  for(const gender of ['male','female'])for(let hour=0;hour<=23;hour++){
+    const {cells}=natal({...base,gender,hour});
+    assert.equal(cells.length,12);
+    assert.equal(new Set(cells.map(c=>c.name)).size,12);
+    assert.equal(cells.filter(c=>c.body).length,1);
+    assert.equal(cells.flatMap(c=>c.main).length,14);
+    assert.equal(cells.flatMap(c=>c.main.concat(c.minor)).filter(s=>s.change).length,4);
+    const m=cells.findIndex(c=>c.name==='命宫');
+    assert.equal(cells[(m+6)%12].name,'迁移');
+    assert.deepEqual([4,8].map(k=>cells[(m+k)%12].name).sort(),['官禄','财帛']);
+  }
+  assert.throws(()=>natal({...base,month:2,day:29}));
+  assert.throws(()=>natal({...base,hour:-1}));
+  assert.throws(()=>natal({...base,gender:'*'}));
+  assert.match(natal({...base,year:2020,month:5,day:30}).lunar,/闰四月/);
+  assert.deepEqual(natal({...base,year:2021,month:2,day:11,hour:23}).cells,
+    natal({...base,year:2021,month:2,day:12,hour:0}).cells);
+});
+test('ziwei interactive readings render for all houses, including empty ones',()=>{
+  const {natal}=require('./ziwei');
+  const el={};
+  const document={getElementById(id){
+    return el[id]??={innerHTML:'',addEventListener(){},querySelectorAll(){return []}};
+  }};
+  const ui=vm.runInNewContext(fs.readFileSync('public/ziwei.js','utf8')+'\n;({chartWheel,selectPalace,step})',{document});
+  for(let hour=0;hour<24;hour+=2){
+    const chart=natal({year:2000,month:2,day:29,hour,gender:'female'});
+    ui.chartWheel(chart);
+    assert.equal(el.wheel.innerHTML.match(/data-palace=/g).length,12);
+    for(let i=0;i<12;i++){
+      ui.selectPalace(i);
+      for(let step=0;step<3;step++){
+        ui.step(step);
+        assert(el.lesson.innerHTML.length>15);
+        assert.doesNotMatch(el.lesson.innerHTML,/undefined|null/);
+      }
+    }
+  }
 });

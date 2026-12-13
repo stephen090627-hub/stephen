@@ -89,7 +89,7 @@ function drawPrint(canvas,topic,choice){
  for(let i=0;i<p.length;i+=4){let n=(r()+r()+r()-1.5)*12;for(let j=0;j<3;j++)p[i+j]+=n}
  ctx.putImageData(pixels,0,0);
  ctx.lineWidth=1.6;ctx.strokeStyle='#9a805d';ctx.strokeRect(27,27,846,1146);
- write('見  山    /    节  气  人  格',68,98,24,ink,song,'left');
+ write(choice.type?'見  山    /    十 六 型 人 格':'見  山    /    节  气  人  格',68,98,24,ink,song,'left');
  write('第 '+String(choice.id+1).padStart(2,'0')+' 帖',830,98,23,ink,song,'right');
  line(68,127,832,127,'#9a805d',1,.7);
  let title=choice?choice.name:['照  水','行  舟','初  晴'][topic];
@@ -98,6 +98,6 @@ function drawPrint(canvas,topic,choice){
  write(words,450,1007,45,ink,kai,'center',770);
  rect(375,1093,150,2,'#9a805d');rect(424,1065,52,57,red);
  write('山',450,1107,35,cream,kai);
- write(['春 生','夏 长','秋 收','冬 藏'][topic],68,1110,23,ink,song,'left');
- write('趣味自测',832,1110,21,ink,ui,'right')
+ write(choice.legend||['春 生','夏 长','秋 收','冬 藏'][topic],68,1110,23,ink,song,'left');
+ write(choice.type?'原创趣味自测':'趣味自测',832,1110,21,ink,ui,'right')
 }

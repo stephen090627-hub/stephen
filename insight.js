@@ -1,5 +1,6 @@
 const { profiles, slips, subjects, prompts } = require('./public/tales');
 
+const {types} = require('./public/types');
 const memo = new Map();
 const pending = new Map();
 
@@ -11,6 +12,10 @@ function describe(input) {
     const [grade, title, poem] = slips[index];
     const [text, action] = slips[index][5 + topic];
     return { grade, title, poem, subject: subjects[topic], text, action, ask: prompts.lot[angle] };
+  }
+  if (kind === 'mbti' && types[index]) {
+    const [code, title, poem, text, action] = types[index];
+    return { code, title, poem, text, action, ask: prompts.mbti[angle] };
   }
   if (kind === 'quiz' && profiles[index]) {
     const [term, title, poem, text, action] = profiles[index];
@@ -26,7 +31,7 @@ async function expand(card, generate) {
   if (pending.size >= 4) throw new Error('Busy');
   const job = (async () => {
     const content = await generate([
-      { role: 'system', content: '你是见山的中文文化随笔作者。根据给定签文或节气人格回答 ask。用第二人称写 90 到 160 字的白话短文，围绕一个具体的生活场景，给一个能立刻尝试的动作或一句可以直接说出口的话。借用诗里一个意象，不重述整张卡。不要添加标题、Markdown 或提示词。不猜测用户的真实心愿，不预言吉凶、灾祸、健康、感情结局、财富或投资，不做人格诊断，不替用户决策。' },
+      { role: 'system', content: '你是见山的中文文化随笔作者。根据给定签文或人格卡回答 ask。用第二人称写 90 到 160 字的白话短文，围绕一个具体的生活场景，给一个能立刻尝试的动作或一句可以直接说出口的话。借用诗里一个意象，不重述整张卡。不要添加标题、Markdown 或提示词。不猜测用户的真实心愿，不预言吉凶、灾祸、健康、感情结局、财富或投资，不做人格诊断，不替用户决策。' },
       { role: 'user', content: key }
     ]);
     const answer = content.trim();

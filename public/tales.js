@@ -82,6 +82,7 @@ function verdict(replies){
 }
 const prompts = {
   lot: ['这句签诗怎么读？', '今天可以试什么？'],
+  mbti: ['和我偏好不同的人，怎么沟通？','遇到分歧时，我可以试试什么？'],
   quiz: ['我的优势用在哪里？', '我容易忽略什么？']
 };
 if (typeof module !== 'undefined') module.exports = { profiles, slips, subjects, prompts, survey, tie, verdict };
