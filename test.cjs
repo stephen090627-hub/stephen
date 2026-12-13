@@ -158,3 +158,34 @@ test('ziwei interactive readings render for all houses, including empty ones',()
     }
   }
 });
+
+test('14 three-part readings reachable, 42 topic readings, no path shared with AI',()=>{
+  const book=require('./public/yapai');
+  const {traceOf,roll}=vm.runInNewContext(['flight','fu'].map(f=>fs.readFileSync('public/'+f+'.js','utf8')).join('\n')+'\n;({traceOf,roll})');
+  let seed=20;
+  const reached=new Set();
+  for(let i=0;i<2500&&reached.size<14;i++){
+    const s=roll(i%100/100,()=>((seed=seed*1664525+1013904223)>>>0)/4294967296);
+    if(s.slot>=0)reached.add(book.pick(s.slot,traceOf(s)));
+  }
+  assert.equal(reached.size,14);
+  assert.equal(new Set(book.rows.map(r=>r[0])).size,14);
+  const readings=new Set();
+  for(const index of reached){
+    for(let topic=0;topic<3;topic++){
+      const card=book.lookup(index,topic);
+      assert.equal(card.order.split(' ').length,3);
+      assert.equal(card.title.length,2);
+      assert.equal(card.right.length,4);assert.equal(card.left.length,4);
+      const payload={kind:'yapai',index,topic,angle:1};
+      const context=describe({...payload,trace:[1,2],question:'private'});
+      assert.deepEqual(context,describe(payload));
+      assert.equal(context.text,card.reading);
+      assert.equal(context.order,card.order);
+      readings.add(card.reading);
+    }
+  }
+  assert.equal(readings.size,42);
+  assert(!describe({kind:'yapai',index:14,topic:1,angle:1}));
+  assert(!describe({kind:'yapai',index:3,topic:-1,angle:1}));
+});

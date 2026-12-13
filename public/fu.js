@@ -4,11 +4,11 @@ function traceOf(game){
  return path
 }
 function numbered(slot){return '第'+'一二三四五六七'[slot]+'签'}
-function drawTalisman(canvas,index,topic,trace){
+function drawTalisman(canvas,index,topic,trace,tooth){
  const w=780,h=1320;canvas.width=w;canvas.height=h;
  const g=canvas.getContext('2d');
  const {grad,box,dot,glow,line,txt,star,seal,medallion,cloud}=studio(g);
- const info=slips[index],red=['#aa3019','#8b2133','#175751'][topic],gold='#ac7332',deep='#53301a',paper='#fff1c9';
+ const info=tooth?[slips[index][0],tooth.title,tooth.verse,tooth.right,tooth.left]:slips[index],red=['#aa3019','#8b2133','#175751'][topic],gold='#ac7332',deep='#53301a',paper='#fff1c9';
  const base=grad(0,0,0,h,'#e6b86e','#fff2cc','#f6db93','#ffeaba','#e1ac60');
  box(0,0,w,h,base);
  let seed=index+161;const r=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
@@ -49,8 +49,8 @@ function drawTalisman(canvas,index,topic,trace){
  ink([[390,820],[392,906,410+offs,955,333,981]],15);
  star(336,980,16,red);dot(390,632,206,null,'#b878353d',1.8);
  line([[65,1017],[715,1017]],gold,1.6);
- txt(info[2],390,1089,42,deep,serif,648);txt(numbered(index)+'   ·   问'+subjects[topic],390,1161,34,red);
- seal(390,1235,63,red,paper);txt('九 霄 灯 影',199,1235,23,deep);txt('文 化 娱 乐',578,1235,23,deep)
+ txt(info[2],390,1089,42,deep,serif,648);txt(tooth?'问'+subjects[topic]+'   ·   '+tooth.order.split(' ').join('  '):numbered(index)+'   ·   问'+subjects[topic],390,1161,34,red);
+ seal(390,1235,63,red,paper);txt(tooth?'牙 牌 寄 意':'九 霄 灯 影',199,1235,23,deep);txt('文 化 娱 乐',578,1235,23,deep)
 }
 function drawPersona(canvas,index){
  const item=profiles[index],theme=[3,0,3,3,2,0,1,0,3,2,1,0,3,0,1,0,2,2,0,1,1,1,1,3][index];

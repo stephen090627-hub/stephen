@@ -329,3 +329,18 @@ dialog{padding:18px}
  .door small{letter-spacing:0}
  .home .lead{font-size:13px}
 }
+
+.tooth-strip{display:flex;align-items:center;gap:10px;margin:12px 0 18px;flex-wrap:wrap}
+.tooth-strip span{color:var(--mist);font-size:14px;letter-spacing:.065em}
+.tooth-strip b{display:inline-flex;align-items:center;gap:6px;font:20px/1.4 var(--kai);border:1px solid #e2c39080;color:#f9d697;background:#092839da;padding:6px 12px;border-radius:5px}
+.tooth-strip small{color:#b9d4d9;font:12px var(--song);border-right:1px solid var(--line);padding-right:6px}
+.explain b,.book-link{color:var(--gold);font-weight:normal}
+.explain+.explain{margin-top:8px}
+.book-link{font-size:14px;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){
+ .tooth-strip{gap:6px;margin:8px 0 13px}
+ .tooth-strip span{font-size:12px;letter-spacing:0}
+ .tooth-strip b{font-size:17px;gap:4px;padding:5px 7px}
+ .tooth-strip small{padding-right:4px}
+}
+@media(max-width:370px){.tooth-strip b{font-size:16px;padding:4px 5px}}

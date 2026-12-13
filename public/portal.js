@@ -54,7 +54,7 @@ function home(){
    return icon+'<span><strong>'+title+'</strong><small>'+desc+'</small></span><span class="arrow">→</span>'
  }
  setPage('home','<section class="view home inner"><div class="kicker">一 念 入 山</div><h1 tabindex="-1">今夜，想问什么？</h1><p class="lead">求一支签，读一读自己，或从生辰看星辰。</p><div class="doors">'+
- button('game',door(sigil(false),'弹弹乐 · 求一签','心中默念，拉杆发射，揭签成符'),'door')+
+ button('game',door(sigil(false),'弹弹乐 · 求一签','默念心事，拉杆求一支牙牌签'),'door')+
  button('quiz',door(sigil(true),'MBTI 十六型人格','20 道山行情境题，读懂四个字母'),'door')+
  '<a class="door" href="/paipan">'+door(chartIcon(false),'八字排盘','排四柱，观五行，读十年大运')+'</a>'+
  '<a class="door" href="/ziwei">'+door(chartIcon(true),'紫微斗数','点亮十二宫，合看三方四正')+'</a></div></section>')
@@ -64,7 +64,7 @@ function game(){
  setPage('play','<section class="view grid game"><div class="game-left"><div class="kicker">问 事　·　七 签 台</div><h1 tabindex="-1">弹弹乐 · 求一签</h1><p class="intro">心里默念一件事。向下拉动右侧红色拉杆，松手发射金珠。</p><div class="group" role="group" aria-label="想问的主题">'+
  subjects.map((txt,i)=>'<button data-go="topic'+i+'" aria-pressed="'+(topic===i)+'">问'+txt+'</button>').join('')+
  '</div><div class="power"><div class="meter"><b style="width:0" id="strength"></b></div><div class="status" role="status" id="status">金珠落入哪一槽，便揭开哪一签。</div></div>'+
- '<div class="actions">'+button('fire','轻点发射　↑','gold')+button('home','回到渡口')+'</div><p class="small">碰过的金钉会化作符纹。你的心事无需输入。</p></div>'+
+ '<div class="actions">'+button('fire','轻点发射　↑','gold')+button('home','回到渡口')+'</div><p class="small">落槽定签别，碰钉轨迹选取《牙牌神数》卦意，绘成专属符纹。</p></div>'+
  '<div class="board"><canvas id="machine" width="1440" height="1700" role="img" aria-label="金珠签台，七个签槽由左至右为小吉、上吉、中平、上上、小凶、中吉、后吉"></canvas><button class="pull" id="handle" aria-label="下拉后松手发射，或点按发射" title="向下拉动，松手发射"></button></div></section>');
  const c=$('machine'),bg=document.createElement('canvas');bg.width=1440;bg.height=1700;
  let bgctx=bg.getContext('2d');bgctx.scale(2,2);cabinet(bgctx);
@@ -91,7 +91,7 @@ function game(){
    if(!done){raf=requestAnimationFrame(anim);return}
    if(run.slot<0||run.f[i][1]!==716){game();$('status').textContent='金珠还没落稳，请再发一次。';return}
    chord();$('status').textContent=numbered(run.slot)+' · '+slips[run.slot][0]+'　正在揭签…';
-   const result={kind:'lot',slot:run.slot,trace:traceOf(run),topic,time:Date.now()};
+   const result={kind:'lot',edition:1,slot:run.slot,trace:traceOf(run),topic,time:Date.now()};
    pending=setTimeout(()=>showItem(result),1200)
   };
   raf=requestAnimationFrame(anim)
@@ -126,8 +126,22 @@ function choose(index){
  if(answers.length<mountainType.questions.length)ask();
  else{chord();showItem({kind:'mbti',time:Date.now(),answers:answers.slice()})}
 }
+function getTooth(v){
+ return v.kind==='lot'&&v.edition===1?toothBook.lookup(toothBook.pick(v.slot,v.trace),v.topic):null
+}
+function toothStrip(t){
+ return '<div class="tooth-strip"><span>牙牌三数</span>'+t.order.split(' ').map((label,i)=>'<b><small>'+['初','次','末'][i]+'</small>'+label+'</b>').join('')+'</div>'
+}
+function toothSource(v,t){
+ const count=v.trace.length;
+ modal('这一签的来处',toothStrip(t)+
+   '<p>金珠落入第 '+(v.slot+1)+' 槽，签台给出「'+slips[v.slot][0]+'」。轨迹留下 '+count+' 个碰钉记号，按'+(count%2?'奇':'偶')+'数选用本槽的第'+(count%2?'二':'一')+'组，题为「'+t.title+'」。连续碰到同一颗金钉只记一次。</p>'+
+   '<p><b>书中卦意</b>　'+t.meaning+'</p><p><b>问'+subjects[v.topic]+'</b>　'+t.reading+'</p>'+
+   '<p class="small">岳庆山樵《牙牌神数》按三次排牌的开数分等，再顺序查卦。见山从书中选取 14 组，用一次落珠选一组。七槽签别、题名、诗句和分题解读为游戏改编，未模拟完整排牌。</p>'+
+   '<a class="book-link" href="'+toothBook.url+'" rel="noopener noreferrer" target="_blank">查阅《牙牌神数》馆藏影印本 ↗</a>'+button('dismiss','回到签面','gold'))
+}
 function itemLabel(v){
- if(v.kind==='lot')return slips[v.slot][1]+'符 · '+slips[v.slot][0];
+ if(v.kind==='lot')return (getTooth(v)?.title||slips[v.slot][1])+'符 · '+slips[v.slot][0];
  const profile=v.kind==='mbti'?mountainType.score(v.answers).card:profiles[verdict(v.answers).index];
  return profile.slice(0,2).join(' · ')
 }
@@ -145,24 +159,26 @@ function showItem(v){
  active=v;
  const lot=v.kind==='lot', modern=v.kind==='mbti';
  const result=lot?null:modern?mountainType.score(v.answers):verdict(v.answers);
- const item=lot?slips[v.slot]:modern?result.card:profiles[result.index],cardTitle=lot?item[1]+'符':item[0]+' · '+item[1];
+ const tooth=getTooth(v);
+ const item=lot?slips[v.slot]:modern?result.card:profiles[result.index],cardTitle=lot?(tooth?.title||item[1])+'符':item[0]+' · '+item[1];
  const sub=lot?('问'+subjects[v.topic]+'　/　'+numbered(v.slot)+' · '+item[0]):modern?'十六型人格　/　山行记':'旧藏 · 节气人格';
- const details=lot?item[5+v.topic][0]:item[3],act=lot?item[5+v.topic][1]:item[4];
- const tags=lot?'':modern?'<button class="tags type-tags" data-go="why" aria-label="查看四个字母和对应题目">'+result.rows.map(row=>'<span><b>'+row.letter+'</b> '+row.name+'</span>').join('')+'</button>':'<div class="tags">'+result.traits.map((a,k)=>'<span>'+facets[k][a]+'</span>').join('')+'</div>';
+ const details=tooth?'<b>卦意</b>　'+tooth.meaning+'</p><p class="explain"><b>问'+subjects[v.topic]+'</b>　'+tooth.reading:lot?item[5+v.topic][0]:item[3];
+ const act=tooth?tooth.action:lot?item[5+v.topic][1]:item[4];
+ const tags=tooth?toothStrip(tooth):lot?'':modern?'<button class="tags type-tags" data-go="why" aria-label="查看四个字母和对应题目">'+result.rows.map(row=>'<span><b>'+row.letter+'</b> '+row.name+'</span>').join('')+'</button>':'<div class="tags">'+result.traits.map((a,k)=>'<span>'+facets[k][a]+'</span>').join('')+'</div>';
  let paid=saved(v);
  setPage('read','<section class="view grid reading'+(modern?' type-reading':'')+'"><div><div class="kicker">'+sub+'</div><h1 tabindex="-1">'+cardTitle+'</h1>'+
- '<p class="poem">'+item[2]+'</p>'+tags+'<p class="explain">'+details+'</p><p class="advice"><b>'+(lot?'今日宜':'试试看')+'</b>'+act+'</p>'+
+ '<p class="poem">'+(tooth?.verse||item[2])+'</p>'+tags+'<p class="explain">'+details+'</p><p class="advice"><b>'+(lot?'今日宜':'试试看')+'</b>'+act+'</p>'+
  '<div class="actions">'+button('insight','✦ AI 追问','gold')+button('poster',lot?'保存符箓':'保存人格卡','mini')+button('save',paid?'已收藏 · 查看':'收藏','mini')+'</div>'+
- '<div class="linkline">'+button('why',lot?'这签怎么来的？':modern?'看四维解读':'为什么是我？')+button(lot?'again':'reset',lot?'再求一签':'再测一次')+button(lot?'quiz':'game',lot?'测 MBTI →':'去求签 →')+'</div>'+
- '<p class="small">'+(lot?'签别是一种民俗游戏意象，不能预测吉凶。':modern?'见山原创趣味问答，非官方 MBTI® 测评。':'旧版节气卡已保留。再测会进入十六型问答。')+'</p></div>'+
+ '<div class="linkline">'+button('why',tooth?'看牙牌出处':lot?'这签怎么来的？':modern?'看四维解读':'为什么是我？')+button(lot?'again':'reset',lot?'再求一签':'再测一次')+button(lot?'quiz':'game',lot?'测 MBTI →':'去求签 →')+'</div>'+
+ '<p class="small">'+(tooth?'据《牙牌神数》卦意改写 · 仅供民俗娱乐':lot?'签别是一种民俗游戏意象，不能预测吉凶。':modern?'见山原创趣味问答，非官方 MBTI® 测评。':'旧版节气卡已保留。再测会进入十六型问答。')+'</p></div>'+
  '<figure class="card '+(lot?'':'person')+'"><button data-go="poster" aria-label="放大查看'+cardTitle+'"><canvas id="image"></canvas></button><figcaption>'+(lot?'金珠留迹 · 轻点看大图':'见山图鉴 · 轻点看大图')+'</figcaption></figure></section>');
- if(lot)drawTalisman($('image'),v.slot,v.topic,v.trace);
+ if(lot)drawTalisman($('image'),v.slot,v.topic,v.trace,tooth);
  else if(modern)drawPrint($('image'),[2,0,3,3,1,2,0,3,1,1,0,2,2,0,1,3][result.index],{name:cardTitle,quote:item[2],id:result.index,type:result.code,legend:result.rows.map(x=>x.name).join(' · ')});
  else drawPersona($('image'),result.index)
 }
 let asking;
 function insight() {
- const questions = prompts[active.kind];
+ const questions = prompts[getTooth(active)?'yapai':active.kind];
  modal('再问一句', '<p class="small">点选后，AI 只会看到本张卡的公开文案和所选问题。不会上传逐题答案、生辰或金珠轨迹。</p><div class="choices">'+questions.map((q,i)=>button('ask'+i,q,'choice')).join('')+'</div><div id="extra" aria-live="polite"></div>');
 }
 async function askMore(angle) {
@@ -171,7 +187,7 @@ async function askMore(angle) {
  const controller = new AbortController();
  asking = controller;
  const timer = setTimeout(()=>controller.abort(), 23000);
- const payload = card.kind === 'lot'
+ const payload = getTooth(card) ? {kind:'yapai', index:toothBook.pick(card.slot,card.trace), topic:card.topic, angle} : card.kind === 'lot'
   ? {kind:card.kind, index:card.slot, topic:card.topic, angle}
   : {kind:card.kind, index:card.kind==='mbti'?mountainType.score(card.answers).index:verdict(card.answers).index, angle};
  const controls = sheet.querySelectorAll('[data-go^="ask"]');
@@ -195,6 +211,7 @@ async function askMore(angle) {
 }
 sheet.addEventListener('close',()=>{ if(asking) asking.abort() });
 function why(){
+ if(getTooth(active))return toothSource(active,getTooth(active));
  if(active.kind==='mbti')return typeBreakdown();
  let v=active;
  if(v.kind==='lot'){
@@ -220,7 +237,7 @@ function album(){
  const codes=new Set(sessionItems.filter(s=>s.kind==='mbti').map(o=>mountainType.score(o.answers).code));
  let lots=new Set(sessionItems.filter(s=>s.kind==='lot').map(o=>o.slot)),styles=new Set(sessionItems.filter(s=>s.kind==='quiz').map(o=>verdict(o.answers).index));
  modal('我的收藏册','<p>签别 '+lots.size+' / 7　·　十六型人格 '+codes.size+' / 16'+(styles.size?'　·　节气旧藏 '+styles.size:'')+'</p><p class="small">'+(persistent?'仅保存在这个浏览器。清除浏览器数据会丢失记录。':'当前浏览器不可保存，记录仅本次有效。')+'</p>'+
- (sessionItems.length?sessionItems.map((v,i)=>'<div class="entry">'+button('view'+i,'<b>'+itemLabel(v)+'</b><span class="small">'+new Date(v.time).toLocaleDateString('zh-CN')+'　'+(v.kind==='lot'?'问'+subjects[v.topic]:v.kind==='mbti'?'十六型人格':'节气旧藏')+'</span>','entryTitle')+button('forget'+i,'移除','quiet')+'</div>').join(''):'<p>还没有藏品。求签或完成人格问答后，可以把喜欢的卡片收进来。</p>')+button('dismiss','返回','gold'))
+ (sessionItems.length?sessionItems.map((v,i)=>'<div class="entry">'+button('view'+i,'<b>'+itemLabel(v)+'</b><span class="small">'+new Date(v.time).toLocaleDateString('zh-CN')+'　'+(v.kind==='lot'?(getTooth(v)?'牙牌 · ':'旧藏 · ')+'问'+subjects[v.topic]:v.kind==='mbti'?'十六型人格':'节气旧藏')+'</span>','entryTitle')+button('forget'+i,'移除','quiet')+'</div>').join(''):'<p>还没有藏品。求签或完成人格问答后，可以把喜欢的卡片收进来。</p>')+button('dismiss','返回','gold'))
 }
 function act(a){
  if(a==='home')home();
@@ -237,7 +254,7 @@ function act(a){
  else if(a==='why')why();
  else if(a==='insight')insight();
  else if(a==='ask0'||a==='ask1')askMore(Number(a.slice(-1)));
- else if(a==='about')modal('渡口小记','<p><b>弹弹乐 · 求签</b><br>选一个主题，心里默念一件事。向下拖红色拉杆，松手发射。也能直接点「轻点发射」，或在签台页按空格。落槽后自动揭签。</p><p><b>MBTI 十六型人格</b><br>跟随一次山间小旅行答 20 道原创题，看看你如何补充精力、获取信息、做决定和安排生活。每组 5 题，完成后点「看四维解读」可逐题核对。仅供自我探索，非官方测评。</p><p><b>八字排盘与紫微斗数</b><br>用公历生日和出生时间排四柱或十二宫。紫微盘中点选任一宫位，就能同时看到三合宫与对宫。</p><p class="small">签文与问答由本站创作。AI 追问由服务器按卡片和预设问题生成，可复用相同结果。仅在主动收藏后在本机保存签纹或答题选项。</p>'+button('dismiss','明白了','gold'));
+ else if(a==='about')modal('渡口小记','<p><b>弹弹乐 · 求签</b><br>选一个主题，心里默念一件事。向下拖红色拉杆，松手发射。也能直接点「轻点发射」，或在签台页按空格。落槽后自动揭签。每槽配两组《牙牌神数》卦意，碰钉轨迹的记号数决定选哪组。签面可查看三数和书中意象。</p><p><b>MBTI 十六型人格</b><br>跟随一次山间小旅行答 20 道原创题，看看你如何补充精力、获取信息、做决定和安排生活。每组 5 题，完成后点「看四维解读」可逐题核对。仅供自我探索，非官方测评。</p><p><b>八字排盘与紫微斗数</b><br>用公历生日和出生时间排四柱或十二宫。紫微盘中点选任一宫位，就能同时看到三合宫与对宫。</p><p class="small">签文与问答由本站创作。AI 追问由服务器按卡片和预设问题生成，可复用相同结果。仅在主动收藏后在本机保存签纹或答题选项。</p>'+button('dismiss','明白了','gold'));
  else if(a.startsWith('view'))showItem(sessionItems[+a.slice(4)]);
  else if(a.startsWith('forget')){let i=+a.slice(6);modal('移除此项收藏？','<p>'+itemLabel(sessionItems[i])+' 将从本机收藏册移除。已经下载的图片会保留。</p><div class="actions">'+button('album','取消','mini')+button('confirm'+i,'确认移除','mini')+'</div>')}
  else if(a.startsWith('confirm')){sessionItems.splice(+a.slice(7),1);persist();if(active&&!saved(active)&&$('image'))document.querySelector('[data-go="save"]').textContent='收藏';album()}

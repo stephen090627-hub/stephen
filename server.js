@@ -91,7 +91,7 @@ const server = http.createServer(async (req, res) => {
     }
   }
   if (req.method === 'GET' && pathname === '/healthz') {
-    return sendJson(res, 200, {ok:true, version:'jianshan-night-2'});
+    return sendJson(res, 200, {ok:true, version:'jianshan-night-3'});
   }
   if (req.method === 'POST' && pathname === '/api/insight') {
     let card;
