@@ -87,7 +87,7 @@ if(typeof document!=='undefined')(()=>{
   else if(b.hasAttribute('data-next'))draw();
   else if(b.hasAttribute('data-edit')){preview();el('signs').scrollIntoView({block:'center'});el('signs').querySelector('[aria-pressed=true]').focus({preventScroll:true})}
   else if(b.hasAttribute('data-copy')){
-    const text='见山 · 星座茶话会 | '+label()+'\n'+current.q[0]+'\nA '+current.q[1]+'\nB '+current.q[2]+'\n'+current.extra;
+    const text='见山 · 十二星座 | '+label()+'\n'+current.q[0]+'\nA '+current.q[1]+'\nB '+current.q[2]+'\n'+current.extra;
     const out=el('copied');
     try{await navigator.clipboard.writeText(text);out.textContent='话题已复制，答案仍是秘密。'}catch{out.textContent='长按下方文字复制\n'+text}
   }

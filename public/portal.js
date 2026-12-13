@@ -56,9 +56,9 @@ function home(){
  setPage('home','<section class="view home inner"><div class="kicker">一 念 入 山</div><h1 tabindex="-1">今夜，想问什么？</h1><p class="lead">求一签，读一张盘，聊一晚星座。</p><div class="doors">'+
  button('game',door(sigil(false),'弹弹乐 · 求一签','默念心事，拉杆求一支牙牌签'),'door')+
  button('quiz',door(sigil(true),'MBTI 十六型人格','20 道山行情境题，读懂四个字母'),'door')+
- '<a class="door" href="/paipan">'+door(chartIcon(false),'八字排盘','排四柱，观五行，读十年大运')+'</a>'+
+ '<a class="door" href="/paipan">'+door(chartIcon(false),'八字命理','排四柱，观五行，读十年大运')+'</a>'+
  '<a class="door" href="/ziwei">'+door(chartIcon(true),'紫微斗数','点亮十二宫，合看三方四正')+'</a>'+
- '<a class="door" href="/stars">'+door('<svg class="dooricon" viewBox="0 0 80 80" stroke="currentColor" fill="none" stroke-width="1.4" aria-hidden="true"><circle cx="40" cy="40" r="36"/><circle cx="40" cy="40" r="32" stroke-dasharray="1 3"/><path d="M46 17A22 22 0 1 0 63 47A21 21 0 0 1 46 17Z"/><path d="M48 30L51 40 61 43 51 46 48 56 45 46 35 43 45 40Z" fill="currentColor"/><path d="M57 22V32M52 27H62"/></svg>','星座茶话会','抽张话题卡，和朋友互猜心思')+'</a></div></section>')
+ '<a class="door" href="/stars">'+door('<svg class="dooricon" viewBox="0 0 80 80" stroke="currentColor" fill="none" stroke-width="1.4" aria-hidden="true"><circle cx="40" cy="40" r="36"/><circle cx="40" cy="40" r="32" stroke-dasharray="1 3"/><path d="M46 17A22 22 0 1 0 63 47A21 21 0 0 1 46 17Z"/><path d="M48 30L51 40 61 43 51 46 48 56 45 46 35 43 45 40Z" fill="currentColor"/><path d="M57 22V32M52 27H62"/></svg>','十二星座','抽张话题卡，和朋友互猜心思')+'</a></div></section>')
 }
 function game(){
  active=null;run=null;power=0;
@@ -255,7 +255,7 @@ function act(a){
  else if(a==='why')why();
  else if(a==='insight')insight();
  else if(a==='ask0'||a==='ask1')askMore(Number(a.slice(-1)));
- else if(a==='about')modal('渡口小记','<p><b>弹弹乐 · 求签</b><br>选一个主题，心里默念一件事。向下拖红色拉杆，松手发射。也能直接点「轻点发射」，或在签台页按空格。落槽后自动揭签。每槽配两组《牙牌神数》卦意，碰钉轨迹的记号数决定选哪组。签面可查看三数和书中意象。</p><p><b>MBTI 十六型人格</b><br>跟随一次山间小旅行答 20 道原创题，看看你如何补充精力、获取信息、做决定和安排生活。每组 5 题，完成后点「看四维解读」可逐题核对。仅供自我探索，非官方测评。</p><p><b>星座茶话会</b><br>选星座和话题，自己回答，或把手机交给朋友猜。月日只在本机换算，话题可以复制分享。</p><p><b>八字排盘与紫微斗数</b><br>用公历生日和出生时间排四柱或十二宫。紫微盘中点选任一宫位，就能同时看到三合宫与对宫。</p><p class="small">签文与问答由本站创作。AI 追问由服务器按卡片和预设问题生成，可复用相同结果。仅在主动收藏后在本机保存签纹或答题选项。</p>'+button('dismiss','明白了','gold'));
+ else if(a==='about')modal('渡口小记','<p><b>弹弹乐 · 求签</b><br>选一个主题，心里默念一件事。向下拖红色拉杆，松手发射。也能直接点「轻点发射」，或在签台页按空格。落槽后自动揭签。每槽配两组《牙牌神数》卦意，碰钉轨迹的记号数决定选哪组。签面可查看三数和书中意象。</p><p><b>MBTI 十六型人格</b><br>跟随一次山间小旅行答 20 道原创题，看看你如何补充精力、获取信息、做决定和安排生活。每组 5 题，完成后点「看四维解读」可逐题核对。仅供自我探索，非官方测评。</p><p><b>十二星座</b><br>选星座和话题，自己回答，或把手机交给朋友猜。月日只在本机换算，话题可以复制分享。</p><p><b>八字命理与紫微斗数</b><br>用公历生日和出生时间排四柱或十二宫。紫微盘中点选任一宫位，就能同时看到三合宫与对宫。</p><p class="small">签文与问答由本站创作。AI 追问由服务器按卡片和预设问题生成，可复用相同结果。仅在主动收藏后在本机保存签纹或答题选项。</p>'+button('dismiss','明白了','gold'));
  else if(a.startsWith('view'))showItem(sessionItems[+a.slice(4)]);
  else if(a.startsWith('forget')){let i=+a.slice(6);modal('移除此项收藏？','<p>'+itemLabel(sessionItems[i])+' 将从本机收藏册移除。已经下载的图片会保留。</p><div class="actions">'+button('album','取消','mini')+button('confirm'+i,'确认移除','mini')+'</div>')}
  else if(a.startsWith('confirm')){sessionItems.splice(+a.slice(7),1);persist();if(active&&!saved(active)&&$('image'))document.querySelector('[data-go="save"]').textContent='收藏';album()}

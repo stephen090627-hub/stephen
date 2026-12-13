@@ -60,18 +60,20 @@ test('home, scripts, paipan, fallback and invalid inputs',async t=>{
   }
   const html=await (await get('/')).text();
   assert(html.includes('弹弹乐'));
+  assert(html.includes('八字命理') && html.includes('十二星座'));
   let js='';
   for(const [,src] of html.matchAll(/(?:src|href)="(\/static\/[^"]+)"/g)){
     const page=await get(src);assert.equal(page.status,200,src);
     if(src.endsWith('.js'))js+=await page.text()+'\n';
   }
   new vm.Script(js);
-  assert((await (await get('/paipan')).text()).includes('fortuneForm'));
+  const bazi=await (await get('/paipan')).text();
+  assert(bazi.includes('fortuneForm') && bazi.includes('<h1>八字命理</h1>'));
   assert.equal((await get('/healthz')).status,200);
   const birth={year:1990,month:1,day:1,hour:12,minute:0,gender:'male'};
   assert(html.includes('十六型人格'));
   assert((await (await get('/ziwei')).text()).includes('chartForm'));
-  assert((await (await get('/stars')).text()).includes('星座茶话会'));
+  assert((await (await get('/stars')).text()).includes('十二星座'));
   const zi=await (await post('/api/ziwei',birth)).json();
   assert.equal(zi.result.cells.length,12);
   assert.equal((await post('/api/ziwei',{...birth,month:13})).status,400);
