@@ -73,7 +73,13 @@ test('home, scripts, paipan, fallback and invalid inputs',async t=>{
   const birth={year:1990,month:1,day:1,hour:12,minute:0,gender:'male'};
   assert(html.includes('十六型人格'));
   assert((await (await get('/ziwei')).text()).includes('chartForm'));
-  assert((await (await get('/stars')).text()).includes('十二星座'));
+  const stars=await (await get('/stars')).text();
+  assert(stars.includes('十二星座') && stars.includes('真心话大冒险'));
+  for(const [,src] of stars.matchAll(/(?:src|href)="(\/static\/[^"]+)"/g)){
+    const asset=await get(src);
+    assert.equal(asset.status,200,src);
+    if(src.endsWith('.js')) new vm.Script(await asset.text());
+  }
   const zi=await (await post('/api/ziwei',birth)).json();
   assert.equal(zi.result.cells.length,12);
   assert.equal((await post('/api/ziwei',{...birth,month:13})).status,400);
@@ -228,4 +234,152 @@ test('tea party guest chooses, hands over phone and guesses without disclosing a
  await click('pass');await click(2);assert.match(card.innerHTML,/猜中了/);
  await click('next');await click(1);await click('pass');await click(2);
  assert.match(card.innerHTML,/没猜中/);
+});
+
+test('party schedules rotate rests, balance roles and exhaust pairs for 2–16 players',()=>{
+  const {schedule,limit}=require('./public/party');
+  assert.throws(()=>schedule([1,1]));
+  for (let n=2;n<=limit;n++) {
+    const ids=Array.from({length:n},(_,i)=>i+1);
+    const size=Math.floor(n/2);
+    let previous=[];
+    for (let trial=0;trial<30;trial++) {
+      const pairs=schedule(ids,previous);
+      assert.equal(pairs.length,n*(n-1)/2);
+      if (previous.length) {
+        if (n===2) assert.deepEqual(pairs[0],previous.slice().reverse());
+        else assert(pairs[0].some(id=>!previous.includes(id)));
+      }
+      const seen=new Set();
+      for (let k=0;k<pairs.length;k+=size) {
+        const batch=pairs.slice(k,k+size).flat();
+        assert.equal(new Set(batch).size,2*size);
+        assert(batch.every(id=>ids.includes(id)));
+      }
+      for (const [a,b] of pairs) seen.add([Math.min(a,b),Math.max(a,b)].join('-'));
+      assert.equal(seen.size,pairs.length);
+      for (const id of ids) {
+        const reads=pairs.filter(([a])=>a===id).length;
+        const plays=pairs.filter(([,b])=>b===id).length;
+        assert.equal(reads+plays,n-1);
+        assert(Math.abs(reads-plays)<=1);
+      }
+      previous=pairs.at(-1);
+    }
+  }
+});
+
+test('party draws both decks without repeats and awards only completed stars',()=>{
+  const {decks,start,draw,advance,bonus}=require('./public/party');
+  const players=Array.from({length:6},(_,i)=>({id:i+1,sign:0,gender:1,name:'小白'}));
+  const game=start(players);
+  assert.equal(game.pairs.length,15);
+  for (const type of ['truth','dare']) {
+    const texts=decks[type].map(()=>draw(game,type));
+    assert.equal(new Set(texts).size,30);
+    assert.notEqual(draw(game,type),texts.at(-1));
+  }
+  assert.match(bonus(game,...players)[0],/同星座/);
+  for(let i=0;i<12;i++) assert(bonus(game,{sign:(i+1)%12},{sign:i})[1]);
+  advance(game,false,true);
+  assert.equal(game.score,0);
+  advance(game,true,true);
+  assert.equal(game.score,1);
+  assert.equal(game.at,2);
+  assert.equal(game.type,null);
+});
+
+test('shared phone entry, identical signs, switching, refresh, two-player rematch and reset',()=>{
+  const sessionStorage=new Map();
+  sessionStorage.getItem=k=>sessionStorage.get(k);
+  sessionStorage.setItem=(k,v)=>sessionStorage.set(k,v);
+  sessionStorage.removeItem=k=>sessionStorage.delete(k);
+  function mount(){
+    const nodes={};
+    const getElementById=id=>nodes[id]??={value:'',setAttribute(){},scrollIntoView(){},focus(){},blur(){},replaceChildren(){}};
+    const form=getElementById('joinForm');
+    form.getBoundingClientRect=()=>({top:0});
+    form.elements=Object.assign([],{sign:{},gender:{}});
+    form.reset=()=>{form.elements.sign.value=form.elements.gender.value=getElementById('alias').value=''};
+    class FormData {
+      get(k){return form.elements[k].value}
+      has(k){return this.get(k)!==''}
+    }
+    const ctx=vm.createContext({document:{getElementById},FormData,sessionStorage,nightTea:require('./public/stars'),window:{confirm:()=>true},clearInterval(){}});
+    for(const f of ['party','party-ui']) vm.runInContext(fs.readFileSync('public/'+f+'.js','utf8'),ctx);
+    return nodes;
+  }
+  let page=mount();
+  const join=(sign,gender)=>{
+    page.joinForm.elements.sign.value=sign;
+    page.joinForm.elements.gender.value=gender;
+    page.alias.value='<b>同名';
+    page.joinForm.onsubmit({preventDefault(){}});
+  };
+  const doIt=action=>page.table.onclick({target:{closest:()=>({dataset:{do:action}})}});
+  join('1',''); join('','1');
+  assert.equal(page.headcount.textContent,'0 人');
+  join('0','0');
+  assert(page.begin.disabled);
+  join('0','0');
+  assert(!page.begin.disabled);
+  assert(!page.guests.innerHTML.includes('<b>同名'));
+  page.begin.onclick();
+  assert.match(page.table.innerHTML,/同星座/);
+  doIt('truth'); doIt('redraw'); doIt('choose'); doIt('dare'); doIt('bonus');
+  const drawn=page.table.innerHTML;
+  assert.match(drawn,/双生挑战/);
+  assert.match(drawn,/计时 30 秒/);
+  page.teaTab.onclick(); assert(page.party.hidden);
+  page.groupTab.onclick(); assert(!page.party.hidden);
+  page=mount();
+  assert.equal(page.table.innerHTML,drawn.replace('p-pair','p-pair p-reveal'));
+  doIt('complete'); assert.match(page.table.innerHTML,/点亮 1 颗星/);
+  doIt('restart'); doIt('skip'); assert.match(page.table.innerHTML,/点亮 0 颗星/);
+  page.backLobby.onclick();
+  page.clearParty.onclick();
+  assert.equal(sessionStorage.size,0);
+});
+
+test('spinning through all twelve houses lands on the matching birth chart cell and resets on input',async()=>{
+  const {natal}=require('./ziwei');
+  const nodes={};
+  const document={addEventListener(){},getElementById(id){
+    return nodes[id]??={innerHTML:'',style:{},elements:[],classList:{add(){},remove(){}},
+      addEventListener(k,fn){this[k]=fn},querySelectorAll(){return []},setAttribute(){},scrollIntoView(){}};
+  }};
+  const readBirthFields=()=>({year:1990,month:1,day:1,hour:11,gender:'male'});
+  const chart=natal(readBirthFields()),before=JSON.stringify(chart);
+  let requests=0;
+  const fetch=async()=>({ok:true,json:async()=>{requests++;return {result:chart}}});
+  const context={document,fetch,readBirthFields};
+  const ui=vm.runInNewContext(['zidian','ziwei'].map(f=>fs.readFileSync('public/'+f+'.js','utf8')).join('\n')+
+    '\n;({zSectors,spinPalace,houseName,current:()=>related[0]})',context);
+  assert.equal(nodes.zRing.innerHTML.match(/class="z-sector"/g).length,12);
+  let previous=null;
+  for (let cycle=0;cycle<2;cycle++){
+    const seen=new Set();
+    for(let i=0;i<12;i++){
+      if(i===0 && !cycle) await nodes.chartForm.submit({preventDefault(){}});
+      else await ui.spinPalace();
+      const angle=Number(nodes.zRing.style.transform.match(/rotate\((\d+)deg\)/)[1]);
+      const p=chart.cells[ui.current()];
+      assert.equal(ui.zSectors[(360-angle)%360/30],p.name);
+      assert.notEqual(p.name,previous);
+      assert(nodes.zHeading.textContent.startsWith(ui.houseName(p)));
+      assert(nodes.reading.innerHTML.includes(ui.houseName(p)));
+      assert.doesNotMatch(nodes.zInsight.textContent,/undefined|null/);
+      if(!p.main.length) assert.match(nodes.zInsight.textContent,/空宫|三合/);
+      previous=p.name;
+      seen.add(p.name);
+    }
+    assert.equal(seen.size,12);
+  }
+  assert.equal(requests,1);
+  assert.equal(JSON.stringify(chart),before);
+  nodes.mapTab.click(); assert(!nodes.mapPane.hidden);
+  nodes.orbitTab.click(); assert(!nodes.orbitPane.hidden);
+  nodes.chartForm.change();
+  assert(nodes.resultContent.hidden && nodes.zResult.hidden);
+  assert.equal(nodes.zRing.style.transform,'rotate(0deg)');
 });

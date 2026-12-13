@@ -3,13 +3,58 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#081928">
 <title>十二星座 · 见山</title><link rel="icon" href="/static/seal.svg">
 <link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/stars.css">
+<link rel="stylesheet" href="/static/party.css">
 </head>
 <body class="teahouse">
 <header class="topbar">
  <a class="brand" href="/" aria-label="见山，返回首页"><span class="brand-logo">山</span><span class="brand-text">见山</span></a>
  <nav><a href="/" class="btn-ghost">返回首页</a></nav>
 </header>
-<main class="tea">
+<nav class="star-tabs" aria-label="十二星座玩法">
+ <button id="groupTab" aria-controls="party" aria-pressed="true">聚会游戏</button>
+ <button id="teaTab" aria-controls="tea" aria-pressed="false">单人 / 双人问答</button>
+</nav>
+<main id="party">
+ <div id="lobby">
+  <section class="join">
+   <p class="eyebrow">星夜聚会　·　2 至 16 人</p>
+   <h1>十二星座</h1>
+   <p class="subline">传一部手机，随机抽两人玩真心话大冒险。</p>
+   <form id="joinForm" autocomplete="off">
+    <div class="p-line">
+     <h2 id="seat"></h2>
+     <button type="button" id="cancelEdit" class="p-link" hidden>取消修改</button>
+    </div>
+    <fieldset><legend>选星座 <small>必选 · 可以重复</small></legend><div id="zodiacs" class="p-options"></div></fieldset>
+    <fieldset><legend>选性别 <small>必选</small></legend><div id="genders" class="p-options"></div></fieldset>
+    <div class="p-register">
+     <input id="alias" type="text" maxlength="10" placeholder="昵称选填，留空用座号" aria-label="昵称（选填）" dir="auto">
+     <button class="btn-primary" id="joinBtn" type="submit">加入游戏</button>
+    </div>
+   </form>
+  </section>
+  <section id="bench" class="p-board" aria-label="玩家名单">
+   <div class="p-line"><h2>今晚的玩家 <span id="headcount"></span></h2><button id="clearParty" class="p-link" hidden>清空名单</button></div>
+   <div id="welcome">
+    <div id="astrolabe" aria-hidden="true"></div>
+    <h3>今晚，谁和谁过招？</h3>
+    <p>一人读题，另一人选真心话或大冒险。<br>同星座相遇，还有专属的双人彩蛋。</p>
+   </div>
+   <ul id="guests"></ul>
+   <div class="p-bottom">
+    <p id="partyHint" role="status"></p>
+    <button id="begin" class="btn-primary" disabled>随机抽取第一组</button>
+    <p class="p-note">本局仅存在当前标签页。任何人都可以换题或跳过。</p>
+   </div>
+  </section>
+ </div>
+ <section id="stage" class="p-board" hidden tabindex="-1" aria-label="星座聚会">
+  <div class="p-line"><button id="backLobby" class="p-link">‹ 玩家名单</button><span id="roundNo"></span><span id="score"></span></div>
+  <div id="roundTrack" aria-hidden="true"></div>
+  <div id="table" aria-live="polite" aria-atomic="true"></div>
+ </section>
+</main>
+<main class="tea" id="tea" hidden>
  <section class="menu">
   <p class="eyebrow">问心渡　·　星夜来信</p>
   <h1>十二星座</h1>
@@ -28,4 +73,6 @@
  <section class="panel invite" id="invitation" tabindex="-1" aria-live="polite"></section>
 </main>
 <script src="/static/stars.js"></script>
+<script src="/static/party.js"></script>
+<script src="/static/party-ui.js"></script>
 </body></html>

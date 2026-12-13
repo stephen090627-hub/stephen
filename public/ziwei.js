@@ -69,7 +69,7 @@ function step(n){
 }
 ziEl('wheel').addEventListener('click',e=>{
   if(e.target.closest('#explainCell')){
-    ziEl('reading').focus({preventScroll:true});ziEl('reading').scrollIntoView({block:'start'});return;
+    openReading();return;
   }
   const b=e.target.closest('[data-palace]');if(b)selectPalace(Number(b.dataset.palace));
 });
@@ -77,23 +77,162 @@ ziEl('reading').addEventListener('click',e=>{
   const b=e.target.closest('[data-step]');if(b)step(Number(b.dataset.step));
 });
 ziEl('toLife').addEventListener('click',readLife);
+// 盘面按主题排列。落点用宫名找回生辰盘的原始索引，整轮不修改排盘数据。
+const zSectors=Object.keys(houses);
+const zThemes=['自我','同辈','亲密','陪伴','取舍','作息','远行','朋友','事业','归属','内心','师友'];
+const zSpinText='排盘并转动　✦';
+let zRemaining=[], zAngle=0, zLast=-1, zBusy=false;
+
+function buildOrbit(){
+  const slice='M -54.86 -204.78 A 212 212 0 0 1 54.86 -204.78 L 23.81 -88.87 A 92 92 0 0 0 -23.81 -88.87 Z';
+  const bands=zSectors.map((key,i)=>'<g id="zSlice'+i+'" transform="rotate('+i*30+')">'+
+    '<path class="z-sector" d="'+slice+'" fill="'+['#18354b','#352c46','#11404a','#1d2e48'][i%4]+'" stroke="#ce9f695e"/>'+
+    '<path class="z-glint" d="M0 -207 L2 -201 L7 -199 L2 -197 L0 -191 L-2 -197 L-7 -199 L-2 -201 Z"/>'+
+    '<text y="-157">'+houseName({name:key})+'</text><text class="z-theme" y="-119">'+zThemes[i]+'</text></g>').join('');
+  const ticks=Array.from({length:72},(_,i)=>'<path transform="rotate('+(5*i)+')" stroke="#f8cf8a" stroke-opacity="'+(i%3?'.45':'.95')+'" d="M0 -224v'+(i%3?4:9)+'"/>').join('');
+  ziEl('zRing').innerHTML='<svg viewBox="-240 -240 480 480" xmlns="http://www.w3.org/2000/svg" fill="none" text-anchor="middle">'+
+    '<circle r="231" fill="#0d2134" stroke="#f4c577" stroke-width="2"/><circle r="227" stroke="#eab17388"/>'+
+    ticks+bands+'<circle r="212" stroke="#eac283"/><circle r="94" stroke="#edbe80"/>'+
+    '<circle r="88" stroke="#eac283" stroke-dasharray="1 6"/><circle r="77" stroke="#edbe8077"/></svg>';
+}
+function pickPalace(remaining,last) {
+  if(!remaining.length) remaining.push(...zSectors.keys());
+  let k=Math.floor(Math.random()*remaining.length);
+  if(remaining.length===12 && remaining[k]===last) k=(k+1+Math.floor(Math.random()*11))%12;
+  return remaining.splice(k,1)[0];
+}
+function landingAngle(current,index){
+  const extra=(360-30*index-current%360+360)%360;
+  return current+4*360+extra;
+}
+function zLock(locked){
+  zBusy=locked;
+  for(const item of ziEl('chartForm').elements) item.disabled=locked;
+  for(const id of ['zSpin','zAgain','mapTab','orbitTab']) ziEl(id).disabled=locked;
+}
+function switchView(isOrbit) {
+  ziEl('orbitPane').hidden=!isOrbit;
+  ziEl('mapPane').hidden=isOrbit;
+  ziEl('compareChart').hidden=!isOrbit;
+  ziEl('orbitTab').setAttribute('aria-pressed',String(isOrbit));
+  ziEl('mapTab').setAttribute('aria-pressed',String(!isOrbit));
+  if(isOrbit && zLast>=0) selectPalace(zChart.cells.findIndex(p=>p.name===zSectors[zLast]));
+}
+function prepareOrbit(){
+  zRemaining=[]; zLast=-1; zAngle=0;
+  ziEl('zRing').style.transform='rotate(0deg)';
+  buildOrbit();
+  switchView(true);
+  ziEl('emptyState').hidden=false;
+  ziEl('resultContent').hidden=true;
+  ziEl('zModes').hidden=true;
+  ziEl('zResult').hidden=true;
+  ziEl('zSpinLabel').textContent='开盘';
+  ziEl('zSpin').setAttribute('aria-label','按填写的生辰排盘并转动');
+  ziEl('zMeter').textContent='✦　十二宫 · 观星轮　✦';
+  ziEl('spinStatus').textContent='';
+  ziEl('cast').textContent=zSpinText;
+}
+function revealPalace(index){
+  const position=zChart.cells.findIndex(p=>p.name===zSectors[index]);
+  const p=zChart.cells[position], opposite=zChart.cells[(position+6)%12];
+  const stars=p.main.length?p.main:opposite.main;
+  const description=stars.map(s=>s.name+'（'+starGuide.names[s.name][0]+'）').join('、');
+  const source=p.main.length?'本宫主星为':'本宫是空宫，借对面的'+houseName(opposite)+'来看，参考星曜为';
+  selectPalace(position);
+  ziEl('zSlice'+index).classList.add('z-hit');
+  ziEl('zMeter').textContent='本轮已点亮　'+(12-zRemaining.length)+' / 12 宫';
+  ziEl('zHeading').textContent=houseName(p)+' · '+houses[p.name][0];
+  ziEl('zInsight').textContent=starGuide.topics[p.name][1]+(description?source+description+'。':'可结合三合、对宫的星曜一起看。');
+  ziEl('zInvite').textContent=houses[p.name][1];
+  ziEl('zResult').hidden=false;
+  ziEl('resultContent').hidden=false;
+  ziEl('spinStatus').textContent='✦　指针停在'+houseName(p)+'　✦';
+  const label=zRemaining.length?'再转一宫':'十二宫已集齐，开启新一轮';
+  ziEl('zAgain').textContent=zRemaining.length?label:'开启新一轮';
+  ziEl('zSpinLabel').textContent=zRemaining.length?'再转':'新一轮';
+  ziEl('zSpin').setAttribute('aria-label',label);
+  ziEl('cast').textContent=zRemaining.length?'再转一宫　✦':'开启新一轮　✦';
+  ziEl('zResult').scrollIntoView({block:'nearest'});
+}
+async function spinPalace(){
+  if(zBusy) return;
+  if(!zChart){ziEl('chartForm').requestSubmit();return}
+  zLock(true);
+  const disc=ziEl('zRing');
+  if(zLast>=0) ziEl('zSlice'+zLast).classList.remove('z-hit');
+  ziEl('zModes').hidden=false;
+  switchView(true);
+  ziEl('emptyState').hidden=true;
+  ziEl('resultContent').hidden=true;
+  ziEl('zResult').hidden=true;
+  ziEl('spinStatus').textContent='星轮流转，正在挑选这一宫…';
+  ziEl('zSpinLabel').textContent='转动中';
+  ziEl('cast').textContent='星轮转动中…';
+  ziEl('zMeter').textContent='本轮已点亮　'+(zRemaining.length?12-zRemaining.length:0)+' / 12 宫';
+  ziEl('zModes').scrollIntoView({block:'nearest'});
+  ziEl('orbitPane').scrollIntoView({block:'nearest'});
+  const index=pickPalace(zRemaining,zLast);
+  const end=landingAngle(zAngle,index);
+  const rotate=angle=>'rotate('+angle+'deg)';
+  try{
+    if(disc.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const motion=disc.animate([{transform:rotate(zAngle)},{transform:rotate(end)}],
+        {duration:3400,easing:'cubic-bezier(.15,.65,.13,1)'});
+      await motion.finished.catch(()=>{});
+    }
+  }finally{
+    zLast=index;
+    zAngle=end%360;
+    disc.style.transform=rotate(zAngle);
+    zLock(false);
+    revealPalace(index);
+  }
+}
+function openReading(){
+  ziEl('reading').focus({preventScroll:true});
+  ziEl('reading').scrollIntoView({block:'start'});
+}
+buildOrbit();
+ziEl('zRead').addEventListener('click',openReading);
+ziEl('zAgain').addEventListener('click',spinPalace);
+ziEl('zSpin').addEventListener('click',spinPalace);
+ziEl('mapTab').addEventListener('click',()=>switchView(false));
+ziEl('compareChart').addEventListener('click',()=>{
+  switchView(false);
+  ziEl('zModes').scrollIntoView({block:'start'});
+  ziEl('mapTab').focus({preventScroll:true});
+});
+ziEl('orbitTab').addEventListener('click',()=>switchView(true));
+ziEl('chartForm').addEventListener('change',()=>{
+  if(zBusy) return;
+  zChart=null;
+  ziEl('error').textContent='';
+  prepareOrbit();
+});
 ziEl('chartForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const btn=ziEl('cast');
-  btn.disabled=true;btn.textContent='正在排盘…';ziEl('error').textContent='';
+  if(zBusy) return;
+  if(zChart) return spinPalace();
+  const {year,month,day,hour,gender}=readBirthFields();
+  zLock(true);
+  ziEl('cast').textContent='正在排盘…';
+  ziEl('error').textContent='';
   try{
-    const {year,month,day,hour,gender}=readBirthFields();
     const response=await fetch('/api/ziwei',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({year,month,day,hour,gender})});
     const data=await response.json();
-    if(!response.ok||!data.result)throw Error(data.error||'暂时无法排盘');
+    if(!response.ok||!data.result) throw Error(data.error||'暂时无法排盘');
     chartWheel(data.result);
-    ziEl('emptyState').hidden=true;
-    ziEl('resultContent').hidden=false;
-    ziEl('resultContent').focus({preventScroll:true});
-    if(window.innerWidth<=900)ziEl('resultContent').scrollIntoView({block:'start'});
-  } catch(err){
+  }catch(err){
+    zChart=null;
+    prepareOrbit();
     ziEl('error').textContent=err.message||'请稍后重试';
-    ziEl('resultContent').hidden=true;
-    ziEl('emptyState').hidden=false;
-  } finally {btn.disabled=false;btn.textContent='起 星 盘　✦'}
+    return;
+  }finally{zLock(false)}
+  await spinPalace();
+});
+ziEl('returnSpin').addEventListener('click',()=>{
+  switchView(true);
+  ziEl('zModes').scrollIntoView({block:'start'});
+  ziEl('zSpin').focus({preventScroll:true});
 });
