@@ -1,0 +1,40 @@
+.teahouse:before{background:linear-gradient(105deg,#091b2df5,#112136b0 48%,#321d3766),url(/static/night.webp) 67% center/cover}
+.tea{width:min(91%,1120px);margin:15px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(25px,7vw,105px);align-items:center}
+.tea .menu{min-width:0}
+.tea .subline{margin-bottom:16px}
+.which,.guest,.tea-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.which h2,.guest label{font:20px var(--kai);color:#ffe7bb}
+.guest label{white-space:nowrap}
+.guest select{max-width:69%}
+#find{font-size:14px;color:var(--gold);text-decoration:underline;text-underline-offset:5px}
+#date{margin:10px 0;padding:14px;background:#071b2eda;border-radius:9px}
+#date p,#copied{font-size:13px;margin-top:8px;color:#d4dce2;white-space:pre-wrap}
+#signs,#moods,.answers{display:grid;gap:8px;margin:12px 0 19px}
+#signs{grid-template-columns:repeat(4,minmax(0,1fr))}
+#moods{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:20px}
+#signs button,#moods button,.answers button{border:1px solid #d8bb9266;background:#0c2639d9;border-radius:7px;color:#f9ebdf;min-height:47px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px;padding:6px}
+.tea button i{font:22px 'Segoe UI Symbol','Apple Symbols',serif;color:#ffda9c}
+#signs button[aria-pressed=true],#moods button[aria-pressed=true],.answers button:hover{background:#65384a;border-color:#ffcda1;color:#fff0c9;box-shadow:inset 0 0 0 3px #673749,inset 0 0 0 4px #edc9936e}
+.invite{position:relative;overflow:hidden;text-align:center;outline:none;background:radial-gradient(ellipse at 45% -10%,#56394e77,transparent 64%),linear-gradient(160deg,#22304be8,#091e33f5);padding:clamp(26px,3.7vw,53px);border-color:#d7b6a1aa;box-shadow:inset 0 0 0 6px #152439,inset 0 0 0 7px #bd9b805e,0 30px 52px #04122350;scroll-margin-top:15px}
+.invite:before,.invite:after{display:block;content:'✧　·　✦　·　✧';font-size:14px;letter-spacing:.12em;color:#f2bf9a;opacity:.88;margin-bottom:22px}
+.invite:after{margin:22px 0 0}
+.invite h2{font-size:clamp(28px,3.1vw,41px);color:#ffedce}
+.invite h3{font-size:25px;margin:16px auto}
+.invite blockquote{font:normal clamp(22px,2vw,28px)/1.75 var(--kai);text-wrap:balance;margin:18px 0 22px}
+.moon{display:grid;place-items:center;width:126px;height:126px;margin:12px auto 24px;border-radius:50%;border:1px solid #ffe2a9a6;background:radial-gradient(ellipse at 40% 25%,#ffebcf,#f5bc99 60%,#c38072);box-shadow:0 0 60px #ec9c7a56,0 0 0 9px #ffcc9911,0 0 0 10px #d1a07970;color:#74394b;font:67px 'Segoe UI Symbol','Apple Symbols',serif}
+.tea-issue,.nickname,.stage{font-size:14px;letter-spacing:.07em;color:#efc5a2}
+.tea-issue{margin:18px 0 12px}
+.stage{margin:17px auto 0}
+.answers button{min-height:54px;background:#132e42}
+.invite .btn-primary{margin-top:16px}
+.tea-actions{gap:7px;flex-wrap:wrap}
+.tea-actions button{flex:1;white-space:nowrap}
+.tea-actions .btn-primary{margin:0;min-height:42px;font-size:14px;padding:8px}
+@media(max-width:900px){.tea{grid-template-columns:1fr;width:min(91%,550px);gap:25px;margin-top:5svh}
+.invite{padding:27px 23px}
+.teahouse:before{background:linear-gradient(#0c192f66,#0b1d33ec 64%,#071827),url(/static/night.webp) 78% top/auto 85svh no-repeat}
+#signs button,#moods button{font-size:14px;gap:5px;padding:4px}
+#signs{gap:6px}
+.tea .subline{font-size:14px}
+}
+@media(max-width:370px){#signs button i{font-size:17px}.tea-actions .btn-ghost{padding:6px}.tea-actions button{font-size:13px}}

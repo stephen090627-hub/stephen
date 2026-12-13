@@ -40,6 +40,7 @@
       <button class="btn-primary" type="submit" id="cast">起 星 盘　✦</button>
       <p role="alert" class="fail" id="error"></p>
     </form>
+    <button class="lookup" type="button" data-word="all">查紫微白话词典　↗</button>
     <div class="disclaimer">生辰仅送至本站排盘，不传给大模型。按所填当地钟表时间计算，不校正真太阳时。</div>
     <details class="guide"><summary>排盘规则与《天纪》读法</summary>
       <p>以 iztro 默认安星法排本命盘。农历正月初一分年，闰月前十五日按本月、十六日起按下月。晚子时从 23 点起按次日排，各派分界可能不同。宫位中的年龄段为大限虚岁。</p>
@@ -51,18 +52,22 @@
     <div class="empty-state" id="emptyState">
       <div class="orb sky-orb" aria-hidden="true"><span>紫微</span></div>
       <h2>一宫，牵动四方</h2>
-      <p>从命宫出发，循着星光，<br>读财帛、官禄与迁移三宫。</p>
+      <p>从命宫出发，循着星光，<br>读财帛、官禄与迁移三宫。</p><div class="lex-links sample"><button data-word="七杀">七杀是什么？</button><button data-word="空宫">空宫怎么看？</button></div>
     </div>
     <div id="resultContent" tabindex="-1" hidden>
       <div class="chart-heading"><h2>十二宫 · 本命盘</h2><button type="button" class="btn-ghost" id="toLife">回到命宫</button></div>
       <p id="brief" class="meta"></p>
       <div id="wheel" class="wheel" aria-label="点选一个宫位" role="group"></div>
       <p class="legend">点任一宫位　<span>◆ 本宫</span>　<i>◇ 三合</i>　<b>◉ 对宫</b></p>
-      <div id="reading" aria-live="polite"></div>
+      <details id="litNote" open></details>
+      <div class="reader-nav"><button class="lookup" data-word="空宫">空宫怎么看</button><button class="lookup" data-word="七杀">七杀是什么</button><button class="lookup" data-word="all">全部术语 ↗</button></div>
+      <div id="reading" aria-live="polite" tabindex="-1"></div><details class="guide"><summary>盘心的命主、身主和五行局</summary><div id="centerText"></div></details>
       <p class="disclaimer">从星曜、环境、行动三处读盘。仅供民俗文化体验。</p>
     </div>
   </section>
 </main>
 <script src="/static/birth.js"></script>
+<dialog id="dictionary" aria-labelledby="bookHeading"><div class="book-top"><h2 id="bookHeading" tabindex="-1">紫微白话词典</h2><form method="dialog"><button aria-label="关闭词典">×</button></form></div><div id="entries"></div></dialog>
+<script src="/static/zidian.js"></script>
 <script src="/static/ziwei.js"></script>
 </body></html>

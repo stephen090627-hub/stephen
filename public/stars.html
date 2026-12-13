@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#081928">
+<title>星座茶话会 · 见山</title><link rel="icon" href="/static/seal.svg">
+<link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/stars.css">
+</head>
+<body class="teahouse">
+<header class="topbar">
+ <a class="brand" href="/" aria-label="见山，返回首页"><span class="brand-logo">山</span><span class="brand-text">见山</span></a>
+ <nav><a href="/" class="btn-ghost">返回首页</a></nav>
+</header>
+<main class="tea">
+ <section class="menu">
+  <p class="eyebrow">问心渡　·　星夜来信</p>
+  <h1>星座茶话会</h1>
+  <p class="subline">选个星座，抽一道题。两人玩时，先猜对方怎么答。</p>
+  <div class="which"><h2>你的星座</h2><button id="find" aria-expanded="false" aria-controls="date">按生日查星座</button></div>
+  <div id="date" hidden>
+   <div class="date-group"><select id="month" aria-label="出生月"></select><select id="day" aria-label="出生日"></select><button id="selectDate" class="btn-ghost">选用</button></div>
+   <p>按常见太阳星座日期粗分，交界日可能随年份和时刻改变。月日仅在本机使用。</p>
+  </div>
+  <div id="signs" role="group" aria-label="选择自己的星座"></div>
+  <div class="guest"><label for="other">和谁玩</label><select id="other"><option value="-1">先自己玩</option></select></div>
+  <div id="moods" role="group" aria-label="话题"></div>
+  <button class="btn-primary" id="draw">抽一张星座话题卡　✦</button>
+  <p class="disclaimer">星座是今晚的聊天灵感。真正的答案，留给彼此来说。</p>
+ </section>
+ <section class="panel invite" id="invitation" tabindex="-1" aria-live="polite"></section>
+</main>
+<script src="/static/stars.js"></script>
+</body></html>

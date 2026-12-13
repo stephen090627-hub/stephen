@@ -77,6 +77,9 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && ['/paipan','/paipan/'].includes(pathname)) {
     return serveStatic(res, '/index.html');
   }
+  if(req.method==='GET' && ['/stars','/stars/'].includes(pathname)) {
+    return serveStatic(res,'/stars.html');
+  }
   if(req.method==='GET' && ['/ziwei','/ziwei/'].includes(pathname)) {
     return serveStatic(res, '/ziwei.html');
   }
@@ -91,7 +94,7 @@ const server = http.createServer(async (req, res) => {
     }
   }
   if (req.method === 'GET' && pathname === '/healthz') {
-    return sendJson(res, 200, {ok:true, version:'jianshan-night-3'});
+    return sendJson(res, 200, {ok:true, version:'jianshan-night-4'});
   }
   if (req.method === 'POST' && pathname === '/api/insight') {
     let card;

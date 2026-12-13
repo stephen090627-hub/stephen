@@ -344,3 +344,25 @@ dialog{padding:18px}
  .tooth-strip small{padding-right:4px}
 }
 @media(max-width:370px){.tooth-strip b{font-size:16px;padding:4px 5px}}
+
+.door:nth-child(5){background:linear-gradient(116deg,#573346fa,#2c2136f2 80%)}
+.home .doors{gap:clamp(8px,1.35vh,15px);margin-top:19px}
+.home .door{min-height:clamp(76px,10.5vh,99px);padding-block:8px}
+@media(min-width:761px) and (max-height:820px){
+ .home .door strong{font-size:24px}
+ .home .door .dooricon{width:55px;height:55px}
+ .home .door small{margin-top:1px}
+ .home .kicker{margin-bottom:5px}
+ .home .lead{margin-top:5px}
+}
+@media(max-width:760px){
+ .home{padding-top:clamp(35px,calc(100svh - 677px),23svh)}
+ .home .door{min-height:clamp(69px,9.4svh,84px);padding-block:7px}
+ .home .doors{gap:9px;margin-top:16px}
+}
+@media(max-width:760px) and (max-height:675px){
+ .home{padding-top:12px}
+ .home .doors{margin-top:11px;gap:7px}
+ .home .door{min-height:65px;padding-block:6px}
+ .home .door strong{font-size:19px}.home .door small{font-size:12px}
+}

@@ -71,6 +71,7 @@ test('home, scripts, paipan, fallback and invalid inputs',async t=>{
   const birth={year:1990,month:1,day:1,hour:12,minute:0,gender:'male'};
   assert(html.includes('十六型人格'));
   assert((await (await get('/ziwei')).text()).includes('chartForm'));
+  assert((await (await get('/stars')).text()).includes('星座茶话会'));
   const zi=await (await post('/api/ziwei',birth)).json();
   assert.equal(zi.result.cells.length,12);
   assert.equal((await post('/api/ziwei',{...birth,month:13})).status,400);
@@ -140,16 +141,21 @@ test('ziwei, calendar boundaries, 12 houses, 14 stars and four transformations',
 test('ziwei interactive readings render for all houses, including empty ones',()=>{
   const {natal}=require('./ziwei');
   const el={};
-  const document={getElementById(id){
+  const document={addEventListener(){},getElementById(id){
     return el[id]??={innerHTML:'',addEventListener(){},querySelectorAll(){return []}};
   }};
-  const ui=vm.runInNewContext(fs.readFileSync('public/ziwei.js','utf8')+'\n;({chartWheel,selectPalace,step})',{document});
+  const ui=vm.runInNewContext(fs.readFileSync('public/zidian.js','utf8')+'\n'+fs.readFileSync('public/ziwei.js','utf8')+'\n;({chartWheel,selectPalace,step,starGuide})',{document});
+  assert.equal(Object.keys(ui.starGuide.names).length,28);
+  for(const [,keys] of ui.starGuide.groups)for(const key of keys)assert(ui.starGuide.definition(key)?.every(Boolean),key);
   for(let hour=0;hour<24;hour+=2){
     const chart=natal({year:2000,month:2,day:29,hour,gender:'female'});
     ui.chartWheel(chart);
     assert.equal(el.wheel.innerHTML.match(/data-palace=/g).length,12);
     for(let i=0;i<12;i++){
       ui.selectPalace(i);
+      assert.match(el.reading.innerHTML,/先看懂这一格/);
+      if(!chart.cells[i].main.length)assert.match(el.reading.innerHTML,/空宫/);
+      if(chart.cells[i].main.some(s=>s.name==='七杀'))assert.match(el.reading.innerHTML,/不预示危险/);
       for(let step=0;step<3;step++){
         ui.step(step);
         assert(el.lesson.innerHTML.length>15);
@@ -188,4 +194,36 @@ test('14 three-part readings reachable, 42 topic readings, no path shared with A
   assert.equal(readings.size,42);
   assert(!describe({kind:'yapai',index:14,topic:1,angle:1}));
   assert(!describe({kind:'yapai',index:3,topic:-1,angle:1}));
+});
+
+test('12 signs, calendar boundaries, solo and paired tea cards',()=>{
+  const {byDate,rounds,signs}=require('./public/stars');
+  assert.equal(byDate(1,1),9);assert.equal(byDate(12,31),9);assert.equal(byDate(2,29),11);
+  assert.equal(byDate(3,20),11);assert.equal(byDate(3,21),0);
+  assert.equal(signs.length,12);
+  for(let i=0;i<12;i++)for(let j=-1;j<12;j++)for(let t=0;t<3;t++){
+    const found=new Set();
+    for(let n=0;n<5;n++){
+      const {q,extra}=rounds(i,j,t,n);
+      assert(extra&&q.length===3&&q.every(Boolean));
+      found.add(q[0]);
+    }
+    assert.equal(found.size,5);
+  }
+});
+test('tea party guest chooses, hands over phone and guesses without disclosing answer',async()=>{
+ const nodes={};
+ const getElementById=id=>nodes[id]??={value:'1',dataset:{},setAttribute(){},scrollIntoView(){},focus(){},replaceChildren(){},add(){},addEventListener(name,fn){this[name]=fn}};
+ const doc={getElementById};
+ const context={document:doc,window:{innerWidth:390},Option:class{}};
+ vm.runInNewContext(fs.readFileSync('public/stars.js','utf8'),context);
+ const card=nodes.invitation;
+ const click=async action=>card.click({target:{closest:()=>({dataset:{answer:typeof action==='number'?String(action):undefined},hasAttribute:s=>s==='data-'+action})}});
+ nodes.draw.onclick();await click(1);assert.match(card.innerHTML,/你选了/);
+ nodes.other.onchange({target:{value:'1'}});
+ nodes.draw.onclick();await click(2);assert.match(card.innerHTML,/答案已藏好/);
+ assert(!card.innerHTML.includes('你的选择'));
+ await click('pass');await click(2);assert.match(card.innerHTML,/猜中了/);
+ await click('next');await click(1);await click('pass');await click(2);
+ assert.match(card.innerHTML,/没猜中/);
 });

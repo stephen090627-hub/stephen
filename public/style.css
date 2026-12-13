@@ -153,3 +153,42 @@ summary,.github-link{color:var(--gold);font-size:14px;cursor:pointer}
  .palace .branch{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+
+#reading{scroll-margin-top:15px;outline:none}
+#explainCell,.lex-links button{border-radius:20px;cursor:pointer;background:#0e303d;color:#ffe3a8;border:1px solid #efca815e;padding:5px 13px;font:14px/1.6 "PingFang SC","Microsoft YaHei",sans-serif}
+.lex-links button:hover,#explainCell:hover{border-color:var(--gold)}
+.reader-nav,.lex-links{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sample,.reader-nav{justify-content:center;margin-top:14px}
+.lookup,.term{color:var(--gold);border-bottom:1px dashed #f4d28c9c;line-height:1.5;padding:0 2px}
+.lookup{font-size:14px;margin:12px 0 0}
+.reader-nav .lookup{margin:0 4px}
+#litNote,.plain{margin:15px 0 8px;padding:14px 17px;border:1px solid #ebc58447;border-radius:8px;background:#061d2dad;font-size:14px}
+#litNote summary{color:var(--paper);font-size:16px}
+#litNote summary span,#litNote b,.plain b{color:var(--gold)}
+#litNote p,.plain p,.star-note p,#centerText{margin:8px 0 0;line-height:1.87}
+#litNote i{font-style:normal;color:var(--teal)}#litNote strong{color:#ccdaff;font-weight:normal}
+.plain{font-size:15px;border:0;border-left:2px solid var(--gold);background:linear-gradient(98deg,#d59b5421,transparent)}
+#reading h4{font:21px/1.45 var(--kai);color:#ffe2b0;margin:0}
+#reading .book-title{font-size:22px;margin-top:18px}
+.star-note{margin:12px 0 15px}
+.star-note h4 span{font:14px "Microsoft YaHei",sans-serif;color:var(--teal);margin-left:12px}
+.instance{color:#c7d8db;background:#17394a88;padding:11px 14px;border-radius:6px}
+.footnote{font-size:13px;color:var(--mist);margin:19px 0 8px}
+#dictionary{background:#092231;color:#e9efec;border:1px solid var(--line);border-radius:14px;padding:0;width:min(94%,610px);max-height:82svh;overscroll-behavior:contain}
+#dictionary::backdrop{background:#010b19c7}
+.book-top{position:sticky;top:0;z-index:1;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;background:#0b2636;border-bottom:1px solid var(--line);gap:8px}
+.book-top h2{font-size:23px;outline:none}
+.book-top button{font-size:27px;width:40px}
+#entries{padding:17px 21px 23px}
+#entries p{margin:4px 0 15px;line-height:1.9}
+#entries h3{font-size:20px;margin:17px 0 9px}
+#entries a{color:var(--gold)}
+@media(max-width:600px){
+ #explainCell{font-size:12px;padding:4px 9px}
+ .hub{gap:3px}.hub strong{margin:1px 0;font-size:23px}
+ #litNote,.plain{padding:12px}
+ .reader-nav .lookup{font-size:13px;margin:0 2px}
+ #litNote summary{font-size:15px}
+ #entries{font-size:15px;padding-inline:15px}
+ .book-top h2{font-size:20px}
+}
