@@ -82,3 +82,7 @@ mingli-app/
 ## 免责声明
 
 命理结果仅供娱乐参考，不构成医疗、法律、投资等专业建议，请理性看待。
+
+## 深空背景
+
+星云底图来自 [ESA/Hubble and NASA, A. Nota, P. Massey, E. Sabbi, C. Murray, M. Zamani (ESA/Hubble)](https://science.nasa.gov/asset/hubble/hubble-spots-stellar-sculptors-in-ngc-346/)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用，已缩放、转为 WebP 格式并叠加深色渐变。前景的黑洞和吸积盘由见山单独渲染，属于视觉模拟。页面根据显示尺寸和像素密度选用素材。系统开启「减少动态效果」时，点击入口直接跳转。

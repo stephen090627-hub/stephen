@@ -10,7 +10,6 @@ body{
   font:16px/1.7 "PingFang SC","Microsoft YaHei",sans-serif;color:var(--paper);background:var(--ink);min-height:100svh;
   padding-bottom:42px;isolation:isolate;
 }
-body:before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(95deg,#031525dc,#0419267a 45%,#05192e26 84%),linear-gradient(0deg,#051728d6,transparent 53%,#03132780),url(/static/night.webp) 68% center/cover no-repeat}
 a,button{color:inherit;font:inherit;cursor:pointer;text-decoration:none}
 button{border:0;background:transparent}
 button:disabled{opacity:.65;cursor:wait}
@@ -126,7 +125,6 @@ summary,.github-link{color:var(--gold);font-size:14px;cursor:pointer}
   .container{display:block;max-width:610px}
   .result-panel{margin-top:20px}
   .result-panel:has(.empty-state:not([hidden])){display:none}
-  body:before{background:linear-gradient(#06192732,#031726a3 48%,#071827 85%),url(/static/night.webp) 78% top/auto 67svh no-repeat}
   .input-panel{margin-top:12svh;background:linear-gradient(130deg,#0a2337ed,#061827fa)}
 }
 @media(max-width:600px){

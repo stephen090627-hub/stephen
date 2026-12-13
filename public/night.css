@@ -4,14 +4,6 @@
 body,p,h1,h2,figure{margin:0}
 body{background:var(--ink);color:var(--paper);font:16px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh;min-height:100svh;isolation:isolate;display:flex;flex-direction:column}
 
-#sky,#veil,#motes{position:fixed;inset:0;pointer-events:none;z-index:-3}
-#sky{background:url("/static/night.webp") no-repeat 68% center/cover}
-#veil{z-index:-2;background:linear-gradient(90deg,#031322e8,#041526ae 35%,#06121f00 65%),linear-gradient(0deg,#031423d4,transparent 21%,transparent 82%,#0614236b);transition:background .4s}
-#motes{z-index:-1;overflow:hidden}
-#motes i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff5a9;box-shadow:0 0 7px 2px #ffae3a99;animation:drift 7s infinite alternate ease-in-out}
-
-body[data-mode=read] #veil,body[data-mode=play] #veil{background:linear-gradient(90deg,#041627e8,#071927c2 38%,#04172875),linear-gradient(0deg,#051625bc,transparent 60%)}
-
 button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none}
 button{padding:0;background:none;border:0}
 button:disabled{cursor:default;opacity:.59}
@@ -44,16 +36,7 @@ h2{font:normal 28px/1.45 var(--kai)}
 .kicker{color:var(--gold);font:16px/1.6 var(--song);letter-spacing:.24em;margin-bottom:16px;display:flex;gap:11px;align-items:center}
 .kicker:before{content:"";width:33px;height:1px;background:var(--gold)}
 .kicker:after{content:"✦";font-size:12px}
-.lead{margin:11px 0 32px;font-size:16px;color:#d8e4e5;letter-spacing:.04em}
-.doors{width:min(100%,465px);display:grid;gap:19px;margin-top:33px}
-.door{position:relative;display:flex;align-items:center;width:100%;min-height:106px;padding:14px 23px 14px 16px;text-align:left;gap:20px;border:1px solid #f7cf8fba;border-radius:9px;background:linear-gradient(116deg,#492b28ed,#281e26ed 82%);transition:transform .24s,box-shadow .24s;box-shadow:0 15px 35px #02111b30,inset 0 0 28px #db7b2d0c}
-.door+ .door{background:linear-gradient(116deg,#103c42f0,#082838ef 80%)}
-.door:after{position:absolute;inset:5px;content:"";border:1px solid #e7bc7e4a;border-radius:5px;pointer-events:none}
-.door:hover{transform:translateX(6px);box-shadow:0 0 35px #edb85c26;border-color:#ffe295}
-.door strong{font:normal 28px/1.42 var(--kai);letter-spacing:.035em;display:block;color:#fff0ce}
-.door small{display:block;color:#ebdac2;font-size:14px;line-height:1.7;margin-top:4px}
-.door .dooricon{width:69px;height:69px;flex:none;color:#f6c878}
-.door .arrow{margin-left:auto;color:#f3d9ab;font:30px var(--kai)}
+
 .grid{width:100%;display:grid;align-items:center;gap:clamp(30px,5vw,84px);grid-template-columns:1fr 1.12fr}
 .board{margin:auto;position:relative;width:min(100%,59vh,520px);aspect-ratio:720/850;filter:drop-shadow(0 18px 28px #020b17aa)}
 #machine{display:block;width:100%;height:auto}
@@ -127,10 +110,6 @@ dialog .gold{width:100%;margin-top:17px}
 .score .small{margin-top:6px}
 #toast{position:fixed;bottom:9%;left:50%;transform:translateX(-50%);background:#fff2d3;color:#362519;border-radius:40px;z-index:5;padding:11px 24px;max-width:92%;white-space:nowrap;font-size:14px;box-shadow:0 3px 28px #04111e66}
 
-@keyframes drift{0%{opacity:.1;transform:translate(0,0)}
-60%{opacity:.92}
-100%{opacity:.27;transform:translate(19px,-29px)}
-}
 @keyframes appear{from{opacity:.28;transform:translateY(10px)}
 to{opacity:1;transform:translateY(0)}
 }
@@ -143,7 +122,7 @@ to{opacity:1;transform:translateY(0)}
 main{padding-block:4px 13px}
 footer{min-height:39px;padding-bottom:11px}
 .board{width:min(100%,calc(76vh * .847))}
-.door{min-height:92px}
+
 .card{width:min(90%,40vh)}
 .card.person{width:min(97%,52vh)}
 .kicker{margin-bottom:10px}
@@ -154,12 +133,10 @@ footer{min-height:39px;padding-bottom:11px}
 @media(max-width:1060px) and (min-width:761px){main{padding-inline:0}
 .game .actions{gap:10px}
 .inner{width:57%}
-.door strong{font-size:24px}
-.door .dooricon{width:60px}
-.door{gap:12px}
+
 .reading .mini,.reading .gold{padding-inline:12px}
 .reading .actions{gap:8px}
-#sky{background-position:58% center}
+
 }
 
 @media(max-width:760px){header,main,footer{width:min(90%,535px)}
@@ -172,22 +149,9 @@ header{padding:15px 0}
 .tools{gap:8px}
 .chip .icon{width:16px}
 
-#sky{background-size:auto max(53svh,370px);background-position:83% top;bottom:auto;height:max(53svh,370px)}
-#veil{background:linear-gradient(180deg,#0113217d,transparent 13%,#07182713 25%,#071827dc 48%,#071827 53%)}
-body[data-mode=play] #veil,body[data-mode=read] #veil{background:linear-gradient(180deg,#06172471,#061827df 43%,#071827 53%)}
 main{padding:0 0 15px;align-items:center}
 .inner{width:100%}
-.home{align-self:flex-end;padding-top:max(23svh,150px);padding-bottom:2svh}
-.home h1{font-size:clamp(31px,8.6vw,46px);text-shadow:0 3px 12px #051528}
-.home .kicker{display:none}
-.lead{font-size:14px;margin:7px 0 20px}
-.doors{margin-top:21px;gap:14px;width:100%}
-.door .dooricon{width:53px;height:53px}
-.door{padding:12px 15px;gap:13px;min-height:89px}
-.door strong{font-size:23px}
-.door small{font-size:12px;letter-spacing:0;margin-top:3px}
-.door .arrow{font-size:21px}
-.door:hover{transform:none}
+
 .grid{display:flex;flex-direction:column;gap:15px;align-items:stretch}
 .game{display:grid;grid-template-columns:1fr;gap:9px;justify-items:center}
 .game-left{display:contents}
@@ -203,7 +167,7 @@ main{padding:0 0 15px;align-items:center}
 .game .small{order:6;text-align:center;font-size:11px}
 .status{font-size:17px;min-height:26px}
 .question{padding:0;width:100%}
-body[data-mode=quiz] #veil{background:linear-gradient(180deg,#00152963,#06182769 17%,#071827 48%)}
+
 .question{padding-top:14svh}
 .question .meter{margin:10px 0 20px}
 .question h1{font-size:clamp(24px,6.65vw,32px)}
@@ -231,16 +195,11 @@ body[data-mode=quiz] #veil{background:linear-gradient(180deg,#00152963,#06182769
 .reading .kicker:before{width:15px}
 footer{letter-spacing:0;font-size:11px;gap:8px;min-height:40px;padding:8px 0 14px}
 dialog{padding:18px}
-.home h1,.lead{text-align:center}
-.lead{color:#ecede4}
-.home{padding-bottom:4svh}
+
 }
 
-@media(max-width:370px){.door{gap:10px;padding:13px}
-.door .dooricon{width:46px}
-.door strong{font-size:20px}
-.door .arrow{display:none}
-.door small{font-size:12px}
+@media(max-width:370px){
+
 .brand strong{letter-spacing:0}
 .tools .chip{padding-inline:9px}
 .reading .linkline{gap:13px}
@@ -248,7 +207,7 @@ dialog{padding:18px}
 }
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}
-#motes{display:none}
+
 }
 
 .entryTitle{flex:1;text-align:left;min-height:48px}
@@ -258,7 +217,7 @@ dialog{padding:18px}
 @media (max-width:760px){.power .status{margin-inline:auto}
 .tools .chip{min-height:40px}
 .read{padding-bottom:12px}
-.home .lead{text-shadow:0 2px 5px #041628}
+
 }
 
 @media (max-height:730px) and (max-width:760px){.game{gap:6px}
@@ -267,7 +226,7 @@ dialog{padding:18px}
 .game .small{display:none}
 .game .group button{min-height:35px}
 .question{padding-top:8svh}
-.home{padding-top:19svh}
+
 }
 
 #extra { white-space:pre-line; margin:15px 0 0; line-height:1.95; }
@@ -276,12 +235,6 @@ dialog{padding:18px}
 .reading .actions button {padding-inline:15px;white-space:nowrap}
 @media(max-width:760px){.reading .actions button{padding-inline:8px}.reading .actions{gap:6px}.card figcaption{letter-spacing:0}}
 
-/* 同一扇门的点击区域与尺寸，窄屏仍保留山水。 */
-.doors{grid-auto-rows:1fr;gap:12px;margin-top:23px}
-.door{min-height:92px;padding-block:10px}
-.door:nth-child(3){background:linear-gradient(116deg,#423425f7,#23252bf2 80%)}
-.door:nth-child(4){background:linear-gradient(116deg,#293855f7,#131e33f5 80%)}
-.home .lead{margin-bottom:0}
 .scene-intro{display:block;color:#e7e3d8;font-size:.72em;margin-bottom:8px}
 .question .origin{margin-top:24px}
 .prior{border-color:var(--gold)}
@@ -295,39 +248,14 @@ dialog{padding:18px}
 .ratio i{background:var(--gold);height:100%;display:block}
 .score summary{cursor:pointer;padding-block:9px;font-size:14px}
 .score details p{margin:5px 0 10px}
-@media(max-height:730px) and (min-width:761px){
- .home .kicker{margin-bottom:6px}
- .doors{margin-top:16px;gap:10px}
- .door{min-height:76px;padding-block:8px}
- .door .dooricon{width:55px;height:55px}
- .door strong{font-size:24px}
- .door small{margin-top:0}
-}
+
 @media(max-width:760px){
- .home{padding-top:clamp(55px,calc(100svh - 647px),25svh);padding-bottom:1svh}
- .home .lead{font-size:14px;letter-spacing:0}
- .home h1,.home .lead{text-shadow:0 1px 5px #02121e,0 0 18px #071827}
- .doors{margin:20px auto 0;gap:11px}
- .door{min-height:80px;padding:10px 15px;gap:12px}
- .door .dooricon{width:51px;height:51px}
- .door strong{font-size:clamp(19px,5.5vw,24px)}
- .door small{font-size:clamp(12px,3.3vw,14px);margin-top:2px}
+
  .type-tags{gap:6px}
  .type-tags span{padding-inline:7px}
  .type-reading h1{font-size:clamp(30px,8.6vw,39px)}
  .type-reading .linkline{gap:14px}
  .question .kicker{letter-spacing:.09em}
-}
-@media(max-width:760px) and (max-height:710px){
- .home{padding-top:6svh}
- .door{min-height:72px;padding-block:8px}
- .doors{gap:9px;margin-top:13px}
-}
-@media(max-width:370px){
- .door{gap:9px;padding-inline:11px}
- .door .dooricon{width:42px;height:42px}
- .door small{letter-spacing:0}
- .home .lead{font-size:13px}
 }
 
 .tooth-strip{display:flex;align-items:center;gap:10px;margin:12px 0 18px;flex-wrap:wrap}
@@ -344,25 +272,3 @@ dialog{padding:18px}
  .tooth-strip small{padding-right:4px}
 }
 @media(max-width:370px){.tooth-strip b{font-size:16px;padding:4px 5px}}
-
-.door:nth-child(5){background:linear-gradient(116deg,#573346fa,#2c2136f2 80%)}
-.home .doors{gap:clamp(8px,1.35vh,15px);margin-top:19px}
-.home .door{min-height:clamp(76px,10.5vh,99px);padding-block:8px}
-@media(min-width:761px) and (max-height:820px){
- .home .door strong{font-size:24px}
- .home .door .dooricon{width:55px;height:55px}
- .home .door small{margin-top:1px}
- .home .kicker{margin-bottom:5px}
- .home .lead{margin-top:5px}
-}
-@media(max-width:760px){
- .home{padding-top:clamp(35px,calc(100svh - 677px),23svh)}
- .home .door{min-height:clamp(69px,9.4svh,84px);padding-block:7px}
- .home .doors{gap:9px;margin-top:16px}
-}
-@media(max-width:760px) and (max-height:675px){
- .home{padding-top:12px}
- .home .doors{margin-top:11px;gap:7px}
- .home .door{min-height:65px;padding-block:6px}
- .home .door strong{font-size:19px}.home .door small{font-size:12px}
-}

@@ -1,4 +1,3 @@
-.teahouse:before{background:linear-gradient(105deg,#091b2df5,#112136b0 48%,#321d3766),url(/static/night.webp) 67% center/cover}
 .tea{width:min(91%,1120px);margin:15px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(25px,7vw,105px);align-items:center}
 .tea .menu{min-width:0}
 .tea .subline{margin-bottom:16px}
@@ -32,7 +31,6 @@
 .tea-actions .btn-primary{margin:0;min-height:42px;font-size:14px;padding:8px}
 @media(max-width:900px){.tea{grid-template-columns:1fr;width:min(91%,550px);gap:25px;margin-top:5svh}
 .invite{padding:27px 23px}
-.teahouse:before{background:linear-gradient(#0c192f66,#0b1d33ec 64%,#071827),url(/static/night.webp) 78% top/auto 85svh no-repeat}
 #signs button,#moods button{font-size:14px;gap:5px;padding:4px}
 #signs{gap:6px}
 .tea .subline{font-size:14px}

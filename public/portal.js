@@ -13,12 +13,6 @@ function icon(key){
  let p={on:'<path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 6q6 6 0 12"/>',off:'<path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/>',book:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 3v18m5-18v9l2-2 2 2V3"/>'};
  return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+p[key]+'</svg>'
 }
-function sigil(flora){
- let petals='';
- if(flora){for(let j=0;j<16;j++)petals+='<path transform="rotate('+j*22.5+' 40 40)" d="M40 35Q30 27 40 14Q50 27 40 35Z"/>';petals+='<circle cx="40" cy="40" r="6" fill="#e6ae5b"/>'}
- else{petals='<path d="M18 51Q33 64 56 38T38 19Q20 24 22 45Q29 60 52 59" stroke-dasharray="2 3"/><circle cx="46" cy="31" r="10" fill="#e8a850"/><circle cx="43" cy="28" r="3" fill="#fff3b1"/>';for(let j=0;j<3;j++)for(let k=0;k<=j;k++)petals+='<circle cx="'+(34+11*k-j*5)+'" cy="'+(39+j*8)+'" r="2.6" fill="currentColor"/>'}
- return '<svg class="dooricon" viewBox="0 0 80 80" stroke="currentColor" stroke-width="1.3" fill="none" aria-hidden="true"><circle cx="40" cy="40" r="36"/><circle cx="40" cy="40" r="32" stroke-dasharray="1 3"/>'+petals+'</svg>'
-}
 function updateNav(){
  $('sound').innerHTML=icon(sound?'on':'off')+(sound?'音效开':'音效关');$('sound').setAttribute('aria-pressed',sound);
  $('album').innerHTML=icon('book')+'收藏册'+(sessionItems.length?' '+sessionItems.length:'')
@@ -42,27 +36,52 @@ function setPage(mode,html){
  if(sheet.open)sheet.close();cancelAnimationFrame(raf);clearTimeout(pending);playing=false;
  document.body.dataset.mode=mode;scene.innerHTML=html;scene.querySelector('h1').focus({preventScroll:true});window.scrollTo(0,0)
 }
-function chartIcon(stars){
- const art=stars
-  ? '<path d="M17 34L26 22L39 31L48 24L55 37L45 49L56 60M39 31L35 52L45 49"/>'+[[17,34],[26,22],[39,31],[48,24],[55,37],[45,49],[56,60],[35,52]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="2.6" fill="currentColor"/>').join('')
-  : '<circle cx="40" cy="40" r="13"/><path d="M40 27a6.5 6.5 0 0 1 0 13a6.5 6.5 0 0 0 0 13A13 13 0 0 0 40 27Z" fill="currentColor"/>'+Array.from({length:8},(_,i)=>'<path transform="rotate('+45*i+' 40 40)" d="M33 15h14M33 19h'+(i%2?'5m4 0h5':'14')+'M33 23h'+(i%3?'14':'5m4 0h5')+'"/>').join('');
- return '<svg class="dooricon" viewBox="0 0 80 80" stroke="currentColor" stroke-width="1.35" fill="none" aria-hidden="true"><circle cx="40" cy="40" r="36"/><circle cx="40" cy="40" r="32" stroke-dasharray="1 3"/>'+art+'</svg>';
+// Each instrument has its own metalwork, glass and highlight. All paths are local.
+function astroIcon(i){
+ const gid='astro'+i, paint='url(#'+gid+')';
+ const tints=[['#fff2b1','#f9b058','#bf4a28'],['#f3e4ff','#bc91ff','#633499'],['#d1fff4','#71e0d7','#165888'],['#e3f6ff','#83c2ff','#4941b7'],['#ffe1ef','#fb95bb','#c54982']][i];
+ const defs='<defs><radialGradient id="'+gid+'" cx="28%" cy="19%" r="87%"><stop stop-color="#fff"/><stop offset=".2" stop-color="'+tints[0]+'"/><stop offset=".56" stop-color="'+tints[1]+'"/><stop offset="1" stop-color="'+tints[2]+'"/></radialGradient></defs>';
+ const dot=(x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+paint+'"/>';
+ const flare=(x,y,r)=>'<path transform="translate('+x+' '+y+') scale('+r/10+')" fill="'+paint+'" d="M0 -10 Q1 -1 8 0 Q1 1 0 10 Q-1 1 -8 0 Q-1 -1 0 -10"/>';
+ const repeat=(n,art)=>Array.from({length:n},(_,j)=>'<g transform="rotate('+360*j/n+' 50 50)">'+art(j)+'</g>').join('');
+ let art;
+ if(i===0){
+   art='<g stroke="currentColor" transform="rotate(-29 50 50)"><ellipse cx="50" cy="50" rx="47" ry="15" stroke-dasharray="2 3"/><path d="M4 48 Q10 29 55 36" stroke-width="1.5"/></g>'+
+     dot(52,45,21)+'<path d="M37 42Q39 31 51 30" stroke="#fff6d8" stroke-width="2.4" stroke-linecap="round"/>'+
+     '<path d="M9 65C6 89 87 55 91 29" stroke="currentColor" stroke-width="2"/>'+dot(18,67,4)+dot(78,24,3.5)+dot(65,77,3)+flare(25,29,7)
+ }else if(i===1){
+   art=repeat(8,()=>'<path d="M50 45C30 34 44 21 50 12C56 21 70 34 50 45Z" stroke="currentColor" fill="'+paint+'" fill-opacity=".25" stroke-width="1.4"/>')+
+     repeat(8,()=>'<path d="M50 44Q42 32 50 20Q58 32 50 44" stroke="currentColor" opacity=".6" transform="rotate(22.5 50 50)"/>')+dot(50,50,11)+flare(49,48,5);
+ }else if(i===2){
+   art=repeat(8,j=>'<path stroke="currentColor" stroke-width="2.4" d="M40 12h'+(j&1?'8m4 0h8':'20')+'M40 17h'+(j&2?'8m4 0h8':'20')+'M40 22h'+(j&4?'8m4 0h8':'20')+'"/>')+
+    '<circle cx="50" cy="50" r="21" stroke="currentColor" fill="#101a32"/><path fill="'+paint+'" d="M50 29a10.5 10.5 0 0 1 0 21a10.5 10.5 0 0 0 0 21A21 21 0 0 1 50 29Z"/><circle cx="50" cy="40" r="3.4" fill="#132641"/>'+dot(50,60,3.4);
+ }else if(i===3){
+   art='<g stroke="currentColor"><circle cx="50" cy="50" r="35" stroke-dasharray="1 4"/><ellipse transform="rotate(-45 50 50)" cx="50" cy="50" rx="47" ry="20" opacity=".52"/><path d="M14 57L31 33L55 43L69 23L83 34L72 59L55 43L40 68L58 78" stroke-width="1.7"/></g>'+
+    [[14,57,4],[31,33,5],[69,23,4],[83,34,3],[72,59,4],[40,68,5],[58,78,4]].map(a=>dot(...a)).join('')+flare(55,43,12)+flare(28,53,5);
+ }else{
+   art='<path d="M56 13A37 37 0 1 0 86 64A33 33 0 0 1 56 13" fill="'+paint+'"/><path d="M51 16C7 25 10 85 60 85" stroke="#fff" opacity=".7"/>'+flare(61,43,17)+flare(80,24,7)+flare(48,59,5)+dot(73,56,2.8);
+ }
+ return '<svg viewBox="0 0 100 100" fill="none" aria-hidden="true" class="dooricon">'+defs+art+'</svg>'
 }
 function home(){
  active=null;
- function door(icon,title,desc){
-   return icon+'<span><strong>'+title+'</strong><small>'+desc+'</small></span><span class="arrow">→</span>'
- }
- setPage('home','<section class="view home inner"><div class="kicker">一 念 入 山</div><h1 tabindex="-1">今夜，想问什么？</h1><p class="lead">求一签，读一张盘，聊一晚星座。</p><div class="doors">'+
- button('game',door(sigil(false),'弹弹乐 · 求一签','默念心事，拉杆求一支牙牌签'),'door')+
- button('quiz',door(sigil(true),'MBTI 十六型人格','20 道山行情境题，读懂四个字母'),'door')+
- '<a class="door" href="/paipan">'+door(chartIcon(false),'八字命理','排四柱，观五行，读十年大运')+'</a>'+
- '<a class="door" href="/ziwei">'+door(chartIcon(true),'紫微斗数','转动十二宫，读一段星盘解说')+'</a>'+
- '<a class="door" href="/stars">'+door('<svg class="dooricon" viewBox="0 0 80 80" stroke="currentColor" fill="none" stroke-width="1.4" aria-hidden="true"><circle cx="40" cy="40" r="36"/><circle cx="40" cy="40" r="32" stroke-dasharray="1 3"/><path d="M46 17A22 22 0 1 0 63 47A21 21 0 0 1 46 17Z"/><path d="M48 30L51 40 61 43 51 46 48 56 45 46 35 43 45 40Z" fill="currentColor"/><path d="M57 22V32M52 27H62"/></svg>','十二星座','随机配对，玩真心话大冒险')+'</a></div></section>')
+ const paths=[
+   ['弹弹乐 · 求一签','拉杆发射，求一支牙牌签','game'],
+   ['MBTI 十六型人格','20 道题，探索性格偏好','quiz'],
+   ['八字命理','排四柱，观五行与大运','/paipan'],
+   ['紫微斗数','转动十二宫，读懂你的星盘','/ziwei'],
+   ['十二星座','随机配对，真心话大冒险','/stars']
+ ];
+ const doors=paths.map(([title,desc,to],i)=>{
+   const arrow='<svg class="doorway" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg>';
+   const content='<span class="facet"><span class="medal">'+astroIcon(i)+'</span>'+arrow+'<strong>'+title+'</strong><small>'+desc+'</small></span>';
+   return to[0]==='/'?'<a class="door" href="'+to+'">'+content+'</a>':button(to,content,'door');
+ }).join('');
+ setPage('home','<section class="view home"><div class="hello"><div class="beacon" aria-hidden="true">✦</div><h1 tabindex="-1">今夜，<br>想问什么？</h1><p class="lead">求一支签，读一张星盘，听听内心的答案。</p></div><nav class="doors" aria-label="选择玩法">'+doors+'</nav></section>')
 }
 function game(){
  active=null;run=null;power=0;
- setPage('play','<section class="view grid game"><div class="game-left"><div class="kicker">问 事　·　七 签 台</div><h1 tabindex="-1">弹弹乐 · 求一签</h1><p class="intro">心里默念一件事。向下拉动右侧红色拉杆，松手发射金珠。</p><div class="group" role="group" aria-label="想问的主题">'+
+ setPage('play','<section class="view grid game"><div class="game-left"><div class="kicker">问 事　·　七 签 台</div><h1 tabindex="-1">弹弹乐 · 求一签</h1><p class="intro">默念心事，下拉右侧红杆，松手发射金珠。</p><div class="group" role="group" aria-label="想问的主题">'+
  subjects.map((txt,i)=>'<button data-go="topic'+i+'" aria-pressed="'+(topic===i)+'">问'+txt+'</button>').join('')+
  '</div><div class="power"><div class="meter"><b style="width:0" id="strength"></b></div><div class="status" role="status" id="status">金珠落入哪一槽，便揭开哪一签。</div></div>'+
  '<div class="actions">'+button('fire','轻点发射　↑','gold')+button('home','回到渡口')+'</div><p class="small">落槽定签别，碰钉轨迹选取《牙牌神数》卦意，绘成专属符纹。</p></div>'+
@@ -261,10 +280,12 @@ function act(a){
  else if(a.startsWith('confirm')){sessionItems.splice(+a.slice(7),1);persist();if(active&&!saved(active)&&$('image'))document.querySelector('[data-go="save"]').textContent='收藏';album()}
  else if(a.startsWith('topic')&&!playing){topic=+a.slice(5);document.querySelectorAll('.group button').forEach((b,i)=>b.setAttribute('aria-pressed',topic===i));note(tones[topic],.46)}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(b&&!b.disabled)act(b.dataset.go)});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(!b||b.disabled)return;
+ const go=()=>act(b.dataset.go);
+ if(b.matches('.door')&&typeof starFlight!=='undefined')starFlight.launch(b,go);
+ else go()});
 document.addEventListener('keydown',e=>{
  if(e.code==='Space'&&!sheet.open&&!e.repeat&&document.body.dataset.mode==='play'&&!e.target.closest('button,a')){
  e.preventDefault();document.querySelector('[data-go="fire"]').click()}
 });
-for(let i=0;i<22;i++){let n=document.createElement('i');n.style.cssText='left:'+Math.random()*99+'%;top:'+Math.random()*96+'%;animation-delay:-'+(i*.42)+'s;animation-duration:'+(4+Math.random()*6)+'s';$('motes').appendChild(n)}
 updateNav();home();

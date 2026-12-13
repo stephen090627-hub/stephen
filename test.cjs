@@ -418,3 +418,56 @@ test('everyday readings give every palace and main star a concrete example befor
   assert.match(pair.example,/车票/);
   assert.match(pair.summary,/拿主意/);
 });
+
+test('shared deep sky assets, five entrances and accessible navigation',()=>{
+  const css=fs.readFileSync('public/cosmos.css','utf8');
+  for(const page of ['night','index','ziwei','stars']){
+    const html=fs.readFileSync('public/'+page+'.html','utf8');
+    for(const tag of ['id="cosmos"','id="flightTrails"','/static/cosmos.css','/static/cosmos.js','ESA/Hubble and NASA']){
+      assert(html.includes(tag),page+' '+tag);
+    }
+    assert(!html.includes('night.webp'));
+  }
+  for(const image of ['field','field-md','field-sm','horizon','horizon-sm']){
+    assert(css.includes('/static/'+image+'.webp'));
+    const bytes=fs.readFileSync('public/'+image+'.webp');
+    assert.equal(bytes.toString('ascii',8,12),'WEBP');
+  }
+  const portal=fs.readFileSync('public/portal.js','utf8');
+  const home=vm.runInNewContext(portal.slice(portal.indexOf('function button('),portal.indexOf('function setPage('))+
+    portal.slice(portal.indexOf('function astroIcon('),portal.indexOf('function game()'))+
+    '\n;let html;function setPage(mode,markup){html=markup} home();html',{});
+  assert.equal((home.match(/class="door"/g)||[]).length,5);
+  for(const route of ['data-go="game"','data-go="quiz"','href="/ziwei"','href="/paipan"','href="/stars"']) assert(home.includes(route));
+});
+
+test('the camera opens once, respects reduced motion and recovers when returning from another page',()=>{
+  const listeners={}, classes=new Set(),tasks=[],urls=[];
+  const motion={matches:false};
+  const layer={classList:{add:k=>classes.add(k),remove:k=>classes.delete(k)},style:{setProperty(){},removeProperty(){}},
+    querySelector:()=>({getBoundingClientRect:()=>({top:0,left:0,width:1200,height:800})}),getContext:()=>null};
+  const document={body:layer,getElementById:()=>layer,querySelector:()=>null,addEventListener:(ev,fn)=>listeners[ev]=fn};
+  const context={document,window:document,sessionStorage:new Map(),matchMedia:()=>motion,location:{origin:'https://example.org',assign:path=>urls.push(path)},
+    setTimeout:fn=>tasks.push(fn),clearTimeout(){},cancelAnimationFrame(){}};
+  const camera=vm.runInNewContext(fs.readFileSync('public/cosmos.js','utf8')+'\n;starFlight',context);
+  let opened=0;
+  const tile={classList:layer.classList,getAttribute:()=>null};
+  const open=()=>opened++;
+  camera.launch(tile,open);camera.launch(tile,open);
+  assert(classes.has('departing'));assert.equal(opened,0);
+  tasks.shift()();
+  assert(classes.has('arriving'));assert.equal(opened,1);
+  tasks.shift()();
+  motion.matches=true;
+  camera.launch(tile,open);assert.equal(opened,2);
+  assert(!classes.has('departing'));
+  const a={...tile,origin:context.location.origin,href:'/ziwei',getAttribute:()=>'/ziwei'};
+  let stopped=false;
+  const event={target:{closest:()=>a},button:0,preventDefault:()=>stopped=true};
+  listeners.click(event);assert(!stopped);
+  motion.matches=false;
+  listeners.click({...event,ctrlKey:true});assert(!stopped);
+  listeners.click(event);assert(stopped);
+  tasks.shift()();assert.deepEqual(urls,['/ziwei']);
+  listeners.pageshow({persisted:true});assert(!classes.has('departing'));
+});

@@ -1,13 +1,25 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#081928">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#060916">
+<link rel="preload" href="/static/field.webp" media="(min-width: 1441px), (min-width: 761px) and (min-resolution: 1.251dppx)" as="image">
+<link rel="preload" href="/static/field-md.webp" media="(min-width: 761px) and (max-width: 1440px) and (max-resolution: 1.25dppx)" as="image">
+<link rel="preload" href="/static/field-sm.webp" media="(max-width: 760px)" as="image">
 <title>十二星座 · 见山</title><link rel="icon" href="/static/seal.svg">
 <link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/stars.css">
 <link rel="stylesheet" href="/static/party.css">
+
+<link rel="stylesheet" href="/static/cosmos.css">
+<script defer src="/static/cosmos.js"></script>
 </head>
 <body class="teahouse">
+<div id="cosmos" aria-hidden="true">
+  <div class="distance"><div class="nebula"></div></div>
+  <div class="horizon"><div class="disc"></div></div>
+  <div class="shade"></div><div class="sparks"></div>
+</div>
+<canvas id="flightTrails" width="1" height="1" aria-hidden="true"></canvas>
 <header class="topbar">
- <a class="brand" href="/" aria-label="见山，返回首页"><span class="brand-logo">山</span><span class="brand-text">见山</span></a>
+ <a class="brand" href="/" aria-label="见山，返回首页"><svg class="star-mark" viewBox="0 0 52 52" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="26" cy="26" r="20.5" stroke-opacity=".66"/><path d="M8 36 21 13l9 16 4-7 9 14M16 36l8-14M26 36l4-7" stroke-width="1.8"/><path d="M40 13C64 4 40 30 16 38 2 43-6 40 7 30" stroke-width="1.4"/><path d="M35 3q0 7 6 7-6 0-6 7 0-7-6-7 6 0 6-7" fill="currentColor"/></svg><span class="brand-text">见山</span></a>
  <nav><a href="/" class="btn-ghost">返回首页</a></nav>
 </header>
 <nav class="star-tabs" aria-label="十二星座玩法">
@@ -75,4 +87,5 @@
 <script src="/static/stars.js"></script>
 <script src="/static/party.js"></script>
 <script src="/static/party-ui.js"></script>
+<footer class="sky-footer"><span class="field-credit">星云影像　<a target="_blank" rel="noopener" href="https://science.nasa.gov/asset/hubble/hubble-spots-stellar-sculptors-in-ngc-346/">ESA/Hubble and NASA, A. Nota, P. Massey, E. Sabbi, C. Murray, M. Zamani (ESA/Hubble)</a> · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 黑洞为模拟效果</span></footer>
 </body></html>
