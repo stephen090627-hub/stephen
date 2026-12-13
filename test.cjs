@@ -152,7 +152,7 @@ test('ziwei interactive readings render for all houses, including empty ones',()
   const document={addEventListener(){},getElementById(id){
     return el[id]??={innerHTML:'',addEventListener(){},querySelectorAll(){return []}};
   }};
-  const ui=vm.runInNewContext(fs.readFileSync('public/zidian.js','utf8')+'\n'+fs.readFileSync('public/ziwei.js','utf8')+'\n;({chartWheel,selectPalace,step,starGuide})',{document});
+  const ui=vm.runInNewContext(['zidian','everyday','ziwei'].map(f=>fs.readFileSync('public/'+f+'.js','utf8')).join('\n')+'\n;({chartWheel,selectPalace,step,starGuide})',{document});
   assert.equal(Object.keys(ui.starGuide.names).length,28);
   for(const [,keys] of ui.starGuide.groups)for(const key of keys)assert(ui.starGuide.definition(key)?.every(Boolean),key);
   for(let hour=0;hour<24;hour+=2){
@@ -353,7 +353,7 @@ test('spinning through all twelve houses lands on the matching birth chart cell 
   let requests=0;
   const fetch=async()=>({ok:true,json:async()=>{requests++;return {result:chart}}});
   const context={document,fetch,readBirthFields};
-  const ui=vm.runInNewContext(['zidian','ziwei'].map(f=>fs.readFileSync('public/'+f+'.js','utf8')).join('\n')+
+  const ui=vm.runInNewContext(['zidian','everyday','ziwei'].map(f=>fs.readFileSync('public/'+f+'.js','utf8')).join('\n')+
     '\n;({zSectors,spinPalace,houseName,current:()=>related[0]})',context);
   assert.equal(nodes.zRing.innerHTML.match(/class="z-sector"/g).length,12);
   let previous=null;
@@ -366,10 +366,12 @@ test('spinning through all twelve houses lands on the matching birth chart cell 
       const p=chart.cells[ui.current()];
       assert.equal(ui.zSectors[(360-angle)%360/30],p.name);
       assert.notEqual(p.name,previous);
-      assert(nodes.zHeading.textContent.startsWith(ui.houseName(p)));
+      assert(nodes.spinStatus.textContent.includes(ui.houseName(p)));
+      assert.match(nodes.zHeading.textContent,/？$/);
       assert(nodes.reading.innerHTML.includes(ui.houseName(p)));
       assert.doesNotMatch(nodes.zInsight.textContent,/undefined|null/);
-      if(!p.main.length) assert.match(nodes.zInsight.textContent,/空宫|三合/);
+      assert.doesNotMatch(nodes.zInsight.textContent,/空宫|三合|主星|星曜|命盘|对宫|化忌/);
+      if(!p.main.length) assert.match(nodes.reading.innerHTML,/空宫/);
       previous=p.name;
       seen.add(p.name);
     }
@@ -382,4 +384,37 @@ test('spinning through all twelve houses lands on the matching birth chart cell 
   nodes.chartForm.change();
   assert(nodes.resultContent.hidden && nodes.zResult.hidden);
   assert.equal(nodes.zRing.style.transform,'rotate(0deg)');
+});
+
+test('everyday readings give every palace and main star a concrete example before the technical notes',()=>{
+  const {dailyLife,starGuide}=vm.runInNewContext(['zidian','everyday'].map(f=>fs.readFileSync('public/'+f+'.js','utf8')).join('\n')+
+    '\n;({dailyLife,starGuide})',{document:{addEventListener(){}}});
+  const examples=new Set();
+  const main=Object.keys(starGuide.names).slice(0,14);
+  for(const name of Object.keys(starGuide.topics)){
+    const op={name:name==='夫妻'?'官禄':'命宫',main:[]};
+    for(const star of main){
+      const p={name,main:[{name:star}]};
+      const d=dailyLife.describe(p,op);
+      const plain=dailyLife.reading(p,op);
+      assert(d.tip && d.summary && d.link && d.question);
+      assert.match(plain,/下次可以这样试/);
+      assert.doesNotMatch([d.example,d.summary,plain].join(''),/undefined|null|宫干支|三方四正|坐守|星曜|化忌|主星/);
+      examples.add(d.example);
+      const borrowed=dailyLife.describe({name,main:[]},{...op,main:p.main});
+      assert.equal(borrowed.example,d.example);
+      assert.match(borrowed.note,/空宫/);
+      for(const second of main){
+        if(star===second) continue;
+        const both=dailyLife.describe({name,main:p.main.concat({name:second})},op);
+        assert.equal(both.strengths.length,2);
+        assert.doesNotMatch(both.summary+both.example,/undefined|null/);
+      }
+    }
+  }
+  assert.equal(examples.size,168);
+  const pair=dailyLife.describe({name:'夫妻',main:[]},{name:'官禄',main:[{name:'七杀'}]});
+  assert.match(pair.note,/官禄宫/);
+  assert.match(pair.example,/车票/);
+  assert.match(pair.summary,/拿主意/);
 });

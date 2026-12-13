@@ -19,7 +19,7 @@
   <section class="panel input-panel">
     <p class="eyebrow">问心渡　·　观星</p>
     <h1>紫微斗数</h1>
-    <p class="subline">填好出生信息，转动十二宫。指针停在哪一宫，就从那里读懂你的星盘。</p>
+    <p class="subline">填好出生信息，转动十二宫。看看自己在生活里可能会怎么选。</p>
     <form id="chartForm">
       <fieldset class="field"><legend>排盘性别</legend>
         <div class="gender-group">
@@ -71,26 +71,28 @@
         <h2 id="zHeading"></h2>
         <p id="zInsight"></p>
         <p id="zInvite"></p>
-        <div class="z-actions"><button id="zRead" class="btn-primary">看详细解读 ↓</button><button id="zAgain" class="btn-ghost">再转一宫</button></div>
+        <div class="z-actions"><button id="zRead" class="btn-primary">看白话详解 ↓</button><button id="zAgain" class="btn-ghost">再转一宫</button></div>
       </div>
     </section>
     <div id="resultContent" tabindex="-1" hidden>
-      <p id="brief" class="meta"></p>
       <section id="mapPane" hidden>
+      <p id="brief" class="meta"></p>
       <div class="chart-heading"><h2>十二宫 · 本命盘</h2><button type="button" class="btn-ghost" id="toLife">回到命宫</button></div>
       <div id="wheel" class="wheel" aria-label="点选一个宫位" role="group"></div>
-      <p class="legend">点任一宫位　<span>◆ 本宫</span>　<i>◇ 三合</i>　<b>◉ 对宫</b></p>
-      <details id="litNote" open></details>
+      <p class="legend">点一格看解读　<span>◆ 你选的</span>　<i>◇ 一起看</i>　<b>◉ 正对面</b></p>
+      <details id="litNote"></details>
       </section>
+      <div id="reading" aria-live="polite" tabindex="-1"></div>
       <div class="reader-nav"><button class="lookup" id="compareChart">对照完整命盘 ↗</button><button class="lookup" data-word="空宫">空宫怎么看</button><button class="lookup" data-word="七杀">七杀是什么</button><button class="lookup" data-word="all">全部术语 ↗</button></div>
-      <div id="reading" aria-live="polite" tabindex="-1"></div><details class="guide"><summary>盘心的命主、身主和五行局</summary><div id="centerText"></div></details>
+      <details class="guide"><summary>命盘中间的几个词是什么意思？</summary><div id="centerText"></div></details>
       <button class="btn-ghost" id="returnSpin">回到转盘 ↑</button>
-      <p class="disclaimer">从星曜、环境、行动三处读盘。仅供民俗文化体验。</p>
+      <p class="disclaimer">这些例子供聊天和自我观察，不能用来预测未来。</p>
     </div>
   </section>
 </main>
 <script src="/static/birth.js"></script>
 <dialog id="dictionary" aria-labelledby="bookHeading"><div class="book-top"><h2 id="bookHeading" tabindex="-1">紫微白话词典</h2><form method="dialog"><button aria-label="关闭词典">×</button></form></div><div id="entries"></div></dialog>
 <script src="/static/zidian.js"></script>
+<script src="/static/everyday.js"></script>
 <script src="/static/ziwei.js"></script>
 </body></html>

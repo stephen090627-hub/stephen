@@ -1,17 +1,17 @@
 // 一宫一景，读星、看环境、落到一件小事。以下均为见山原创文化解说。
 const houses={
-  命宫:['自己的处事方式','在什么样的地方，你更容易按自己的节奏做事？','给自己留一刻钟，不看消息，把今天最在意的一件事写下来。'],
-  兄弟:['手足与同辈','在熟悉的人面前，谁常做决定，谁默默收尾？','下次分工时，把你愿意做和需要帮忙的事各说一件。'],
-  夫妻:['亲密关系','上次聊得很投机，是在什么时候、什么地方？','找一段不被打扰的时间，问问对方最近最期待的事。'],
-  子女:['陪伴与传承','和晚辈或新人一起做事时，留给对方多少试错的空间？','下次想直接示范时，先听听对方准备从哪一步开始。'],
-  财帛:['资源的取舍','最近哪些场合让你更容易临时改变花钱计划？','回看昨天的一笔开销，记下它满足了什么需要。'],
-  疾厄:['作息与日常节奏','一天里，哪个时段最容易被琐事填满？','从今天的安排里腾出一段不被打扰的空白。这个宫位不作健康判断。'],
-  迁移:['外出与新环境','换个场所后，哪些原来难开始的事变得容易了？','换一条熟悉而安全的路散步，留意一个以前没注意过的细节。'],
-  仆役:['朋友与合作','一群人一起做事时，哪些期待还没有说出口？','找一位伙伴各自说说，这次合作做到什么程度就算完成。'],
-  官禄:['做事与职责','在哪里做事，你既有自主权，又能得到需要的反馈？','选一件正在做的事，和搭档对齐下一步的交付内容。'],
-  田宅:['居所与归属感','家里哪一处让你一坐下就能安心？','整理一小块最常使用的桌面，留一件看着就喜欢的东西。'],
-  福德:['内心的满足','最近哪一段没有安排的时间，让你感到充实？','给本周留半小时，只做一件没有人要求你做的事。'],
-  父母:['长辈与师友','哪些来自长辈的习惯，至今还影响你的选择？','挑一件从长辈那里学来的小事，想想今天会怎样做。']
+  命宫:['遇事怎么拿主意','在什么样的地方，你更容易按自己的节奏做事？','给自己留一刻钟，不看消息，把今天最在意的一件事写下来。'],
+  兄弟:['和同辈怎么分工','在熟悉的人面前，谁常做决定，谁默默收尾？','下次分工时，把你愿意做和需要帮忙的事各说一件。'],
+  夫妻:['两个人怎么相处','上次聊得很投机，是在什么时候、什么地方？','找一段不被打扰的时间，问问对方最近最期待的事。'],
+  子女:['怎么带孩子和新人','和晚辈或新人一起做事时，留给对方多少试错的空间？','下次想直接示范时，先听听对方准备从哪一步开始。'],
+  财帛:['钱怎么花','最近哪些场合让你更容易临时改变花钱计划？','回看昨天的一笔开销，记下它满足了什么需要。'],
+  疾厄:['忙起来怎么休息','一天里，哪个时段最容易被琐事填满？','从今天的安排里腾出一段不被打扰的空白。这个宫位不作健康判断。'],
+  迁移:['到了陌生地方','换个场所后，哪些原来难开始的事变得容易了？','换一条熟悉而安全的路散步，留意一个以前没注意过的细节。'],
+  仆役:['和朋友怎么互相帮忙','一群人一起做事时，哪些期待还没有说出口？','找一位伙伴各自说说，这次合作做到什么程度就算完成。'],
+  官禄:['工作怎么安排','在哪里做事，你既有自主权，又能得到需要的反馈？','选一件正在做的事，和搭档对齐下一步的交付内容。'],
+  田宅:['住得舒不舒服','家里哪一处让你一坐下就能安心？','整理一小块最常使用的桌面，留一件看着就喜欢的东西。'],
+  福德:['怎样才会开心','最近哪一段没有安排的时间，让你感到充实？','给本周留半小时，只做一件没有人要求你做的事。'],
+  父母:['怎么跟长辈沟通','哪些来自长辈的习惯，至今还影响你的选择？','挑一件从长辈那里学来的小事，想想今天会怎样做。']
 };
 
 const ziEl=id=>document.getElementById(id);
@@ -21,7 +21,7 @@ const majors=p=>p.main.map(s=>s.name).join('、')||'无主星';
 
 const palaceOrder='巳午未申辰酉卯戌寅丑子亥';
 const coords=[[1,1],[1,2],[1,3],[1,4],[2,1],[2,4],[3,1],[3,4],[4,1],[4,2],[4,3],[4,4]];
-const titles=['天 · 星象','地 · 环境','人 · 行动'];
+const titles=['星名意思','联系生活','可以试试'];
 function chartWheel(chart){
   zChart=chart;
   ziEl('brief').textContent=(chart.late?'晚子按次日 · ':'')+chart.date+'　'+chart.time+'　'+chart.sex+'　农历'+chart.lunar+'　'+chart.pillars;
@@ -47,25 +47,26 @@ function selectPalace(i){
     b.setAttribute('aria-pressed',level===0);
   }
   const [p,a,b,o]=related.map(k=>zChart.cells[k]);
-  const heading=houseName(p)+(p.body?' · 身宫':'')+'　'+houses[p.name][0];
-  ziEl('explainCell').textContent='读懂'+houseName(p)+' ↓';
-  const short=cell=>starGuide.topics[cell.name][0];
-  ziEl('litNote').innerHTML='<summary>为什么亮起这四格？　'+starGuideLabel()+'</summary><p>你选的 <b>'+houseName(p)+'</b> 是本宫，谈「'+short(p)+'」。另外三格给它提供参照。</p>'+
-    '<p><i>◇ '+houseName(a)+'、'+houseName(b)+'</i> 是三合宫，沿外圈往两边各数四格，分别看「'+short(a)+'」和「'+short(b)+'」。</p>'+
-    '<p><strong>◉ '+houseName(o)+'</strong> 是隔着盘心的对宫，从「'+short(o)+'」这个角度对照。本宫和这三格合起来，叫'+starGuide.link('三方四正')+'。同时亮起只表示它们的相对位置，没有好坏之分。</p>';
-  function starGuideLabel(){return '<span>三方四正</span>'}
-  ziEl('reading').innerHTML='<h3>'+heading+'</h3><p class="meta">三合　'+houseName(a)+'、'+houseName(b)+'　／　对宫　'+houseName(o)+'</p>'+starGuide.intro(p,o)+
-    '<div class="steps" role="group" aria-label="天地人读盘">'+titles.map((label,n)=>'<button data-step="'+n+'">'+label+'</button>').join('')+'</div><div id="lesson"></div>';
+  const today=dailyLife.describe(p,o);
+  ziEl('explainCell').textContent='看白话解读 ↓';
+  const topic=cell=>houses[cell.name][0];
+  ziEl('litNote').innerHTML='<summary>点了'+houseName(p)+'，为什么另外三格也亮了？</summary>'+
+    '<p>你选的是<b>'+houseName(p)+'</b>，聊的是「'+topic(p)+'」。其他三格可以帮你从不同角度想同一件事。</p>'+
+    '<p><i>◇ '+houseName(a)+'、'+houseName(b)+'</i> 分别聊「'+topic(a)+'」和「'+topic(b)+'」。<strong>◉ '+houseName(o)+'</strong> 在正对面，聊的是「'+topic(o)+'」。</p>'+
+    '<p>'+today.link+'</p><p>把这四格放在一起看，传统上叫'+starGuide.link('三方四正')+'。亮起几格和吉凶无关。</p>';
+  ziEl('reading').innerHTML='<h3>'+houseName(p)+' · '+topic(p)+'</h3>'+dailyLife.reading(p,o)+
+    '<details class="z-basis"><summary>想看星盘里的依据？展开看主星和宫位</summary>'+
+    '<p class="meta">一起看　'+houseName(a)+'、'+houseName(b)+'　／　正对面　'+houseName(o)+'</p>'+starGuide.intro(p,o)+
+    '<div class="steps" role="group" aria-label="详细解读">'+titles.map((label,n)=>'<button data-step="'+n+'">'+label+'</button>').join('')+'</div><div id="lesson"></div></details>';
   step(0);
 }
 function step(n){
   const [p,a,b,o]=related.map(k=>zChart.cells[k]);
   const [,where,action]=houses[p.name];
-  for(const button of ziEl('reading').querySelectorAll('button'))button.setAttribute('aria-pressed',Number(button.dataset.step)===n);
-  const sky=starGuide.sky(p,a,b,o);
-  const earth='<p>'+where+'</p><p>把「'+houses[p.name][0]+'」放进对宫「'+houses[o.name][0]+'」的场景里看。环境一变，你的反应会变吗？</p>';
-  const human='<p><b>今日一试</b>　'+action+'</p><p>再点亮三合的'+houseName(a)+'或'+houseName(b)+'，从另一个角度想想这件事。</p>';
-  ziEl('lesson').innerHTML=[sky,earth,human][n];
+  for(const button of ziEl('reading').querySelectorAll('[data-step]'))button.setAttribute('aria-pressed',Number(button.dataset.step)===n);
+  const earth='<p>'+where+'</p><p>'+houseName(o)+'在正对面，也可以一起看。'+houses[o.name][1]+'</p>';
+  const human='<p><b>今天就能试</b>　'+action+'</p><p>试过之后想想，哪一步比平常容易了？哪里还不顺手？</p>';
+  ziEl('lesson').innerHTML=n===0?starGuide.sky(p,a,b,o):n===1?earth:human;
 }
 ziEl('wheel').addEventListener('click',e=>{
   if(e.target.closest('#explainCell')){
@@ -79,7 +80,7 @@ ziEl('reading').addEventListener('click',e=>{
 ziEl('toLife').addEventListener('click',readLife);
 // 盘面按主题排列。落点用宫名找回生辰盘的原始索引，整轮不修改排盘数据。
 const zSectors=Object.keys(houses);
-const zThemes=['自我','同辈','亲密','陪伴','取舍','作息','远行','朋友','事业','归属','内心','师友'];
+const zThemes=['性格','同辈','感情','晚辈','花钱','作息','出门','朋友','工作','居家','放松','长辈'];
 const zSpinText='排盘并转动　✦';
 let zRemaining=[], zAngle=0, zLast=-1, zBusy=false;
 
@@ -136,18 +137,16 @@ function prepareOrbit(){
 function revealPalace(index){
   const position=zChart.cells.findIndex(p=>p.name===zSectors[index]);
   const p=zChart.cells[position], opposite=zChart.cells[(position+6)%12];
-  const stars=p.main.length?p.main:opposite.main;
-  const description=stars.map(s=>s.name+'（'+starGuide.names[s.name][0]+'）').join('、');
-  const source=p.main.length?'本宫主星为':'本宫是空宫，借对面的'+houseName(opposite)+'来看，参考星曜为';
+  const today=dailyLife.describe(p,opposite);
   selectPalace(position);
   ziEl('zSlice'+index).classList.add('z-hit');
   ziEl('zMeter').textContent='本轮已点亮　'+(12-zRemaining.length)+' / 12 宫';
-  ziEl('zHeading').textContent=houseName(p)+' · '+houses[p.name][0];
-  ziEl('zInsight').textContent=starGuide.topics[p.name][1]+(description?source+description+'。':'可结合三合、对宫的星曜一起看。');
-  ziEl('zInvite').textContent=houses[p.name][1];
+  ziEl('zHeading').textContent=today.question;
+  ziEl('zInsight').textContent=today.example;
+  ziEl('zInvite').textContent=today.summary;
   ziEl('zResult').hidden=false;
   ziEl('resultContent').hidden=false;
-  ziEl('spinStatus').textContent='✦　指针停在'+houseName(p)+'　✦';
+  ziEl('spinStatus').textContent='✦　'+houseName(p)+' · '+houses[p.name][0]+'　✦';
   const label=zRemaining.length?'再转一宫':'十二宫已集齐，开启新一轮';
   ziEl('zAgain').textContent=zRemaining.length?label:'开启新一轮';
   ziEl('zSpinLabel').textContent=zRemaining.length?'再转':'新一轮';
