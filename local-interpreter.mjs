@@ -23,14 +23,6 @@ const WX_CAREER = {
   '水': '贸易、物流、旅游、水产、酒水、咨询、互联网',
 };
 
-const WX_HEALTH = {
-  '木': '肝胆、筋、眼睛、神经',
-  '火': '心脏、血液、小肠、眼睛',
-  '土': '脾胃、肌肉、消化系统',
-  '金': '肺、呼吸道、大肠、皮肤',
-  '水': '肾脏、膀胱、泌尿系统、耳朵',
-};
-
 const SHISHEN_MEANING = {
   '比肩': '自我、同辈、竞争、独立',
   '劫财': '破财、合作、争夺、社交',
@@ -99,25 +91,11 @@ export function buildAnalysis(result, name, question) {
   lines.push(`日主五行属${dayWx}，适合从事与${dayWx}相关的行业：${WX_CAREER[dayWx]}等方向较为有利。`);
   lines.push('');
 
-  // 四、婚姻感情
-  lines.push('四、婚姻感情');
-  lines.push(result.gender === 'male'
-    ? '男命以财星为妻，命局中财星的多寡强弱，决定感情缘分与婚姻状态。'
-    : '女命以官星为夫，命局中官星的多寡强弱，决定感情缘分与婚姻状态。');
-  lines.push('感情宜顺其自然，缘分到了自然水到渠成。');
+  lines.push('四、相处练习');
+  lines.push('回想一次最近的分歧。你当时想解决问题，还是想被理解？下次可以先问问彼此的期待。');
   lines.push('');
 
-  // 五、健康
-  lines.push('五、健康提示');
-  lines.push(`日主${dayWx}，需多加留意${WX_HEALTH[dayWx]}方面的养护。`);
-  const present = result.wuxingStrength?.present || [];
-  const missing = result.wuxingStrength?.missing || [];
-  if (missing && missing.length) {
-    lines.push(`命局五行缺${missing.join('、')}，可适当通过佩戴、方位、颜色等补益。`);
-  }
-  lines.push('');
-
-  // 六、大运走势
+  // 五、大运走势
   lines.push('六、大运走势与人生建议');
   const cycles = (result.luckInfo?.cycles || []).filter(c => !c.isXiaoyun);
   if (cycles.length) {

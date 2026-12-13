@@ -11,13 +11,13 @@ const { URL } = require('url');
 
 const PORT = process.env.PORT || 8788;
 
-// 默认 API 配置（前端可改）
-// 默认接 DeepSeek 大模型；apiKey 优先从环境变量读取（避免硬编码泄露到公开仓库）
-const DEFAULT_CONFIG = {
-  baseUrl: process.env.LLM_BASE_URL || 'https://api.deepseek.com/v1',
-  model: process.env.LLM_MODEL || 'deepseek-chat',
-  apiKey: process.env.DEEPSEEK_API_KEY || '',
-};
+const { describe, expand } = require('./insight');
+// A browser request never supplies the destination of the service key.
+const baseUrl = (process.env.LLM_BASE_URL || 'https://api.deepseek.com/v1').replace(/\/+$/, '');
+const deepSeek = new URL(baseUrl).hostname === 'api.deepseek.com';
+const configuredModel = process.env.LLM_MODEL || (deepSeek ? 'deepseek-flash' : 'deepseek-chat');
+const model = deepSeek && configuredModel === 'deepseek-chat' ? 'deepseek-flash' : configuredModel;
+const apiKey = process.env.DEEPSEEK_API_KEY;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -26,6 +26,7 @@ const MIME = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.svg': 'image/svg+xml',
 };
@@ -49,13 +50,19 @@ async function getLocalInterpreter() {
 }
 
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host}`);
-  const pathname = url.pathname;
-
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-
+  let pathname;
+  try { pathname = new URL(req.url, 'http://localhost').pathname; }
+  catch { return sendJson(res, 400, { error: '无效路径' }); }
+  res.setHeader('X-Content-Type-Options','nosniff');
+  res.setHeader('Referrer-Policy','same-origin');
+  if(req.method === 'POST') {
+    if(!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) {
+      return sendJson(res,415,{error:'请使用 JSON 格式'});
+    }
+    if(req.headers['sec-fetch-site']==='cross-site') return sendJson(res,403,{error:'请从本站进入'});
+    res.setHeader('Cache-Control', 'no-store');
+  }
+  if(req.method === 'HEAD') req.method='GET';
   if (req.method === 'OPTIONS') {
     res.writeHead(204);
     return res.end();
@@ -65,7 +72,24 @@ const server = http.createServer(async (req, res) => {
     return serveStatic(res, pathname);
   }
   if (req.method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
+    return serveStatic(res, '/night.html');
+  }
+  if (req.method === 'GET' && ['/paipan','/paipan/'].includes(pathname)) {
     return serveStatic(res, '/index.html');
+  }
+  if (req.method === 'GET' && pathname === '/healthz') {
+    return sendJson(res, 200, {ok:true, version:'jianshan-night-1'});
+  }
+  if (req.method === 'POST' && pathname === '/api/insight') {
+    let card;
+    try { card=describe(await readBody(req)); } catch {}
+    if(!card) return sendJson(res,400,{error:'无效卡片或问题'});
+    try {
+      const answer = await expand(card, messages => callModel(messages, 480, 19500));
+      return sendJson(res,200,{source:'model',answer});
+    } catch {
+      return sendJson(res,503,{error:'暂时无法生成补充解读'});
+    }
   }
   if (req.method === 'POST' && pathname === '/api/paipan') {
     return handlePaipan(req, res);
@@ -83,6 +107,10 @@ const server = http.createServer(async (req, res) => {
 
 function serveStatic(res, pathname) {
   const filePath = path.join(__dirname, 'public', pathname.replace('/static/', ''));
+  if(path.dirname(filePath) !== path.join(__dirname,'public')) {
+    return sendJson(res,404,{error:'Not found'});
+  }
+  res.setHeader('Cache-Control',filePath.endsWith('.webp')?'public, max-age=86400':'no-cache');
   fs.readFile(filePath, (err, data) => {
     if (err) {
       res.writeHead(404);
@@ -97,7 +125,11 @@ function serveStatic(res, pathname) {
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let body = '';
-    req.on('data', chunk => { body += chunk; });
+    req.setEncoding('utf8');
+    req.on('data', chunk => {
+      if (body.length + chunk.length > 16384) return reject(new Error('输入过长'));
+      body += chunk;
+    });
     req.on('end', () => {
       try { resolve(JSON.parse(body || '{}')); } catch (e) { reject(e); }
     });
@@ -126,36 +158,25 @@ async function handlePaipan(req, res) {
 async function handleFortune(req, res) {
   try {
     const data = await readBody(req);
-    const { birth, config } = data;
-    // 前端传空 apiKey/baseUrl 时不覆盖后端默认值（后端 Key 来自环境变量）
-    const cfg = { ...DEFAULT_CONFIG, ...config };
-    if (!cfg.apiKey && DEFAULT_CONFIG.apiKey) cfg.apiKey = DEFAULT_CONFIG.apiKey;
-    if (!cfg.baseUrl && DEFAULT_CONFIG.baseUrl) cfg.baseUrl = DEFAULT_CONFIG.baseUrl;
-    if (!cfg.model) cfg.model = DEFAULT_CONFIG.model;
-
+    const { birth } = data;
+    if (!birth || typeof birth !== 'object') return sendJson(res,400,{error:'请补全出生信息'});
     const mod = await getPaipanModule();
     const result = mod.paipan(birth);
     const prompt = mod.buildFortunePrompt(result, birth.name, birth.question);
 
-    let answer;
-    let source = 'model';
-    if (!cfg.baseUrl) {
-      // 未配置接口：直接用本地规则引擎（秒出结果，稳定可靠）
+    if(data.promptOnly === true) return sendJson(res,200,{prompt});
+    let answer, source = 'model';
+    try {
+      if(data.localOnly === true) throw new Error('Local');
+      answer = await callModel([{role:'user',content:prompt}],2400,60000);
+      if (/[0-9一二三四五六七八九十]+\s*(周岁|虚岁|岁)|大运.{0,3}[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]/.test(answer)) {
+        throw new Error('Unexpected time range');
+      }
+    } catch {
       const li = await getLocalInterpreter();
       answer = li.buildAnalysis(result, birth.name, birth.question);
       source = 'local';
-    } else {
-      // 已配置接口：调用用户指定的大模型，失败自动切换免费备用接口，仍失败降级本地
-      try {
-        answer = await callModel(cfg, [{ role: 'user', content: prompt }], false);
-      } catch (modelErr) {
-        const li = await getLocalInterpreter();
-        answer = li.buildAnalysis(result, birth.name, birth.question);
-        source = 'local';
-        console.warn('[提示] 大模型调用失败，已降级到本地规则引擎：', modelErr.message);
-      }
     }
-
     sendJson(res, 200, { result: summarizeChart(result), chartText: mod.formatChartForModel(result, birth.name, birth.question), answer, source });
   } catch (e) {
     sendJson(res, 500, { error: '算命失败：' + e.message });
@@ -165,17 +186,11 @@ async function handleFortune(req, res) {
 // 测试连接
 async function handleTestConnection(req, res) {
   try {
-    const data = await readBody(req);
-    const config = { ...DEFAULT_CONFIG, ...data };
-    if (!config.apiKey && DEFAULT_CONFIG.apiKey) config.apiKey = DEFAULT_CONFIG.apiKey;
-    if (!config.baseUrl && DEFAULT_CONFIG.baseUrl) config.baseUrl = DEFAULT_CONFIG.baseUrl;
-    if (!config.baseUrl || !config.baseUrl.trim()) {
-      return sendJson(res, 200, { ok: true, message: '未配置 API 地址，将使用内置的本地规则解读引擎（开箱即用，无需联网）。', detail: '' });
-    }
-    const resp = await callModel(config, [{ role: 'user', content: '你好' }], true);
-    sendJson(res, 200, { ok: true, message: '连接成功', detail: resp });
-  } catch (e) {
-    sendJson(res, 200, { ok: false, message: '连接失败：' + e.message });
+    await readBody(req);
+    await callModel([{role:'user',content:'请只回答 OK'}], 40, 12000);
+    sendJson(res,200,{ok:true,message:'服务连接成功'});
+  } catch {
+    sendJson(res,200,{ok:false,message:'模型暂时不可用，仍可使用本地排盘。'});
   }
 }
 
@@ -223,76 +238,31 @@ function summarizeChart(r) {
   };
 }
 
-// 调用 OpenAI 兼容接口（带多接口故障切换）
-async function callModel(config, messages, brief) {
-  // 构建候选接口列表：优先用用户配置，失败时自动切换到免费备用接口
-  const candidates = [];
-  const baseUrl = (config.baseUrl || '').replace(/\/+$/, '');
-  if (baseUrl) {
-    candidates.push({ baseUrl, model: config.model || 'deepseek-chat' });
-  }
-  // 免费备用接口（免密钥，用于故障切换）
-  // 顺序：Kilo（不限每分钟、较稳）优先，OVHcloud（DeepSeek中文强）次之
-  candidates.push(
-    { baseUrl: 'https://api.kilo.ai/api/gateway/v1', model: 'kilo-auto/free' },
-    { baseUrl: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1', model: 'DeepSeek-V4.1-Flash-1017' },
-  );
-
-  let lastErr = null;
-  for (const c of candidates) {
-    try {
-      console.log('[接口] 尝试调用:', c.baseUrl, '| 模型:', c.model);
-      const r = await callModelOnce(c.baseUrl, c.model, config.apiKey, messages, brief);
-      console.log('[接口] 成功:', c.baseUrl);
-      return r;
-    } catch (e) {
-      lastErr = e;
-      console.warn('[接口] 失败:', c.baseUrl, '→', e.message);
-      // 429/5xx/网络错误 → 尝试下一个接口
-      continue;
-    }
-  }
-  throw lastErr || new Error('所有接口均不可用');
-}
-
-async function callModelOnce(baseUrl, model, apiKey, messages, brief) {
-  const endpoint = baseUrl.endsWith('/v1') ? `${baseUrl}/chat/completions` : `${baseUrl}/v1/chat/completions`;
-
-  const body = {
-    model,
-    messages,
-    ...(brief ? { max_tokens: 50, stream: false } : { stream: false }),
-  };
-
-  const headers = { 'Content-Type': 'application/json' };
-  if (apiKey) {
-    headers['Authorization'] = `Bearer ${apiKey}`;
-  }
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 90000);
-
+// Bounded server-side calls. Do not forward the key to a fallback host or redirect.
+let calls = 0, start = Date.now(), inFlight = 0;
+async function callModel(messages, maxTokens, timeoutMs) {
+  if(!apiKey && deepSeek) throw new Error('Not configured');
+  if(Date.now() - start > 60000) { start = Date.now(); calls = 0; }
+  if(calls >= 40 || inFlight >= 8) throw new Error('Busy');
+  calls++; inFlight++;
   try {
-    const resp = await fetch(endpoint, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(body),
-      signal: controller.signal,
+    const endpoint = baseUrl + (baseUrl.endsWith('/v1') ? '' : '/v1') + '/chat/completions';
+    const headers = {'Content-Type':'application/json'};
+    if(apiKey) headers.Authorization = 'Bearer '+apiKey;
+    const response = await fetch(endpoint,{
+      method:'POST', headers, redirect:'error', signal:AbortSignal.timeout(timeoutMs),
+      body:JSON.stringify({
+        model, messages, max_tokens:maxTokens, stream:false,
+        ...(deepSeek ? {thinking:{type:'disabled'}} : {})
+      })
     });
-
-    if (!resp.ok) {
-      const errText = await resp.text().catch(() => '');
-      throw new Error(`HTTP ${resp.status}: ${errText.slice(0, 300)}`);
-    }
-
-    const json = await resp.json();
-    const content = json.choices && json.choices[0] && json.choices[0].message
-      ? json.choices[0].message.content
-      : JSON.stringify(json);
-
-    return brief ? content.slice(0, 200) : content;
+    if(!response.ok) throw new Error('Model response unavailable');
+    const reply=(await response.json()).choices?.[0];
+    const answer=reply?.message?.content;
+    if(typeof answer !== 'string' || !answer.trim() || reply.finish_reason==='length') throw new Error('No reply');
+    return answer.trim();
   } finally {
-    clearTimeout(timeout);
+    inFlight--;
   }
 }
 
@@ -301,7 +271,8 @@ function sendJson(res, code, data) {
   res.end(JSON.stringify(data));
 }
 
-server.listen(PORT, '0.0.0.0', () => {
+module.exports = {server};
+if (require.main === module) server.listen(PORT, '0.0.0.0', () => {
   console.log('');
   console.log('==========================================');
   console.log('  八字命理 · AI 解读 服务已启动');

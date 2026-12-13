@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#081928"><title>见山 · 弹弹乐求签与二十四节气人格</title>
+<meta name="description" content="一颗弹珠问事，十二道题问心。拉杆求签、生成专属符纹，或探索你的二十四节气人格。">
+<link rel="preload" href="/static/night.webp" as="image">
+<link rel="stylesheet" href="/static/night.css">
+<link rel="icon" href="/static/seal.svg"></head>
+<body data-mode="home">
+<div id="sky" aria-hidden="true"></div><div id="veil" aria-hidden="true"></div><div id="motes" aria-hidden="true"></div>
+<header><button class="brand" data-go="home" aria-label="见山，返回首页"><b>山</b><strong>见山</strong><small>问心渡</small></button>
+<div class="tools"><button class="chip" id="sound" data-go="sound" aria-pressed="false">音效关</button><button class="chip" id="album" data-go="album">收藏册</button></div></header>
+<main id="scene"></main>
+<footer><button data-go="about">玩法与说明</button><span>文化娱乐 · 趣味自测</span><a href="/paipan">八字排盘 →</a></footer>
+<dialog id="sheet" aria-labelledby="sheetTitle"><div class="bar"><h2 id="sheetTitle"></h2><button id="dismiss" aria-label="关闭" data-go="dismiss">×</button></div><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script defer src="/static/tales.js"></script>
+<script defer src="/static/flight.js"></script>
+<script defer src="/static/lacquer.js"></script>
+<script defer src="/static/season.js"></script>
+<script defer src="/static/fu.js"></script>
+<script defer src="/static/portal.js"></script></body></html>

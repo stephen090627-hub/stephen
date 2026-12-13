@@ -426,3 +426,7 @@ body {
   .topbar { padding: 12px 16px; }
   .chart-table { grid-template-columns: repeat(2, 1fr); }
 }
+
+.topbar a { text-decoration:none; display:inline-block; }
+.topbar nav { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+@media (max-width:540px){.brand-text p{display:none}.topbar .brand-text h1{font-size:14px}.topbar .btn-ghost{font-size:12px; padding:6px 8px}}

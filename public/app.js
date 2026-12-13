@@ -3,15 +3,33 @@ let chartResult = null;
 
 // 默认配置
 function getConfig() {
-  const saved = localStorage.getItem('mingli_config');
+  let saved;
+  try { saved = sessionStorage.getItem('mingli_session'); } catch {}
   if (saved) {
     try { return JSON.parse(saved); } catch (e) {}
   }
-  return { baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat', apiKey: '' };
+  return { baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-flash', apiKey: '' };
 }
 
 function saveConfig(cfg) {
-  localStorage.setItem('mingli_config', JSON.stringify(cfg));
+  try { sessionStorage.setItem('mingli_session', JSON.stringify(cfg)); } catch { alert('浏览器未允许保存设置'); }
+}
+
+// Custom credentials stay in this tab and go directly to the chosen service.
+async function personalReply(config, prompt) {
+  const base = new URL(config.baseUrl);
+  if (base.protocol !== 'https:') throw new Error('个人接口需要 HTTPS');
+  const root = base.href.replace(/\/+$/, '');
+  const endpoint = root + (root.endsWith('/v1') ? '' : '/v1') + '/chat/completions';
+  const response = await fetch(endpoint, {
+    method:'POST', redirect:'error', signal:AbortSignal.timeout(60000),
+    headers:{'Content-Type':'application/json', Authorization:'Bearer '+config.apiKey},
+    body:JSON.stringify({model:config.model, messages:[{role:'user',content:prompt}],stream:false})
+  });
+  if(!response.ok) throw new Error('个人接口不可用');
+  const answer = (await response.json()).choices?.[0]?.message?.content;
+  if(!answer) throw new Error('未收到回复');
+  return answer;
 }
 
 // ===== 出生日期：年/月/日 三栏下拉（移动端友好）=====
@@ -89,6 +107,7 @@ document.getElementById('fortuneForm').addEventListener('submit', async (e) => {
     if (paipanData.error) throw new Error(paipanData.error);
     chartResult = paipanData.result;
     renderChart(chartResult);
+    if (window.innerWidth <= 900) document.getElementById('resultContent').scrollIntoView({block:'start'});
 
     // 显示答案加载
     document.getElementById('answerText').innerHTML = '';
@@ -100,9 +119,16 @@ document.getElementById('fortuneForm').addEventListener('submit', async (e) => {
     const fortuneResp = await fetch('/api/fortune', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ birth, config }),
+      body: JSON.stringify({ birth, promptOnly:Boolean(config.apiKey && config.baseUrl), localOnly:!config.baseUrl }),
     });
-    const fortuneData = await fortuneResp.json();
+    let fortuneData = await fortuneResp.json();
+    if (fortuneData.prompt) {
+      try { fortuneData.answer = await personalReply(config, fortuneData.prompt); }
+      catch {
+        const fallback = await fetch('/api/fortune',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({birth,localOnly:true})});
+        fortuneData = await fallback.json();
+      }
+    }
 
     document.getElementById('answerLoading').hidden = true;
     if (fortuneData.error) {
@@ -220,7 +246,7 @@ document.getElementById('configModal').addEventListener('click', (e) => {
 document.getElementById('btnSaveConfig').addEventListener('click', () => {
   const cfg = {
     baseUrl: document.getElementById('cfgBaseUrl').value.trim(),
-    model: document.getElementById('cfgModel').value.trim() || 'deepseek-chat',
+    model: document.getElementById('cfgModel').value.trim() || 'deepseek-flash',
     apiKey: document.getElementById('cfgApiKey').value.trim(),
   };
   saveConfig(cfg);
@@ -230,7 +256,7 @@ document.getElementById('btnSaveConfig').addEventListener('click', () => {
 document.getElementById('btnTestConn').addEventListener('click', async () => {
   const cfg = {
     baseUrl: document.getElementById('cfgBaseUrl').value.trim(),
-    model: document.getElementById('cfgModel').value.trim() || 'deepseek-chat',
+    model: document.getElementById('cfgModel').value.trim() || 'deepseek-flash',
     apiKey: document.getElementById('cfgApiKey').value.trim(),
   };
   const resultEl = document.getElementById('testResult');
@@ -238,10 +264,16 @@ document.getElementById('btnTestConn').addEventListener('click', async () => {
   resultEl.textContent = '正在测试连接…';
 
   try {
+    if(cfg.apiKey && cfg.baseUrl) {
+      await personalReply(cfg, '请只回答 OK');
+      resultEl.className='test-result ok';
+      resultEl.textContent='个人接口已连接';
+      return;
+    }
     const resp = await fetch('/api/test-connection', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(cfg),
+      body: '{}',
     });
     const data = await resp.json();
     if (data.ok) {

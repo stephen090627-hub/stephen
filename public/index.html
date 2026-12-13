@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>八字命理 · AI 解读</title>
-<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<link rel="icon" href="/static/seal.svg">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -18,7 +18,7 @@
       <p>免费开源排盘 · 输入生辰即出命盘</p>
     </div>
   </div>
-  <button class="btn-ghost" id="btnConfig">⚙ 接口设置</button>
+  <nav><a href="/" class="btn-ghost">← 见山首页</a> <button class="btn-ghost" id="btnConfig">接口设置</button></nav>
 </header>
 
 <main class="container">
@@ -89,7 +89,7 @@
       </button>
     </form>
 
-    <div class="disclaimer">
+    <div class="disclaimer">排盘在站内计算，AI 解读会提交命盘及问题。请勿填写真实姓名或联系方式。<br>
       命理结果仅供娱乐参考，请理性看待，不构成任何专业建议。
     </div>
   </section>
@@ -100,7 +100,7 @@
 
     <div id="emptyState" class="empty-state">
       <div class="empty-icon">命</div>
-      <p>填写左侧出生信息</p>
+      <p>请填写出生信息</p>
       <p class="empty-sub">点击「开始排盘」即可生成你的专属命盘与解读</p>
     </div>
 
@@ -141,16 +141,16 @@
       <div class="field">
         <label>API 地址（base_url，OpenAI 兼容接口）</label>
         <input type="text" id="cfgBaseUrl" placeholder="https://api.deepseek.com/v1">
-        <p class="hint">已默认接好<b>DeepSeek 大模型</b>（服务端统一配置，无需你填）。<br>若想用自己的 Key 或换其他模型，在此修改即可；留空则降级内置本地引擎。</p>
+        <p class="hint">已默认接好<b>DeepSeek 大模型</b>（服务端统一配置，无需你填）。<br>使用个人接口时请填写自己的密钥，浏览器将直接联系所填地址。请仅使用你信任的 HTTPS 服务。</p>
       </div>
       <div class="field">
         <label>模型名称</label>
-        <input type="text" id="cfgModel" value="deepseek-chat">
-        <p class="hint">DeepSeek 填 deepseek-chat，豆包填 doubao-pro-32k，通义填 qwen-plus 等。</p>
+        <input type="text" id="cfgModel" value="deepseek-flash">
+        <p class="hint">DeepSeek 填 deepseek-flash，豆包填 doubao-pro-32k，通义填 qwen-plus 等。</p>
       </div>
       <div class="field">
         <label>API Key（如需要）</label>
-        <input type="text" id="cfgApiKey" placeholder="留空则使用服务端统一配置的 Key">
+        <input type="password" autocomplete="off" id="cfgApiKey" placeholder="留空使用站点默认配置">
       </div>
       <div class="field">
         <label>排盘引擎来源（免费开源）</label>
