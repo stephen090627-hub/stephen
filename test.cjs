@@ -436,7 +436,7 @@ test('shared deep sky assets, five entrances and accessible navigation',()=>{
   const portal=fs.readFileSync('public/portal.js','utf8');
   const home=vm.runInNewContext(portal.slice(portal.indexOf('function button('),portal.indexOf('function setPage('))+
     portal.slice(portal.indexOf('function astroIcon('),portal.indexOf('function game()'))+
-    '\n;let html;function setPage(mode,markup){html=markup} home();html',{});
+    '\n;let html;function setPage(mode,markup){html=markup} home();html',{mountainType:require('./public/types')});
   assert.equal((home.match(/class="door"/g)||[]).length,5);
   for(const route of ['data-go="game"','data-go="quiz"','href="/ziwei"','href="/paipan"','href="/stars"']) assert(home.includes(route));
 });
@@ -470,4 +470,127 @@ test('the camera opens once, respects reduced motion and recovers when returning
   listeners.click(event);assert(stopped);
   tasks.shift()();assert.deepEqual(urls,['/ziwei']);
   listeners.pageshow({persisted:true});assert(!classes.has('departing'));
+});
+
+test('random MBTI cycles use all 160 scenes with five of each axis, mixed topics and no recent repeats',()=>{
+  const quiz=require('./public/types');
+  assert.equal(quiz.size,20);
+  assert.equal(quiz.bankSize,160);
+  let history;
+  const recent=[];
+  for(let cycle=0;cycle<3;cycle++){
+    const scenes=new Set();
+    for(let n=0;n<8;n++){
+      const draw=quiz.draw(history);
+      history=JSON.parse(JSON.stringify(draw.history));
+      const {form}=draw;
+      assert.equal(form.length,20);
+      assert.equal(history.next,n+1);
+      const topics=new Map();
+      let last;
+      form.forEach(([id],i)=>{
+        assert.ok(!recent.flat().includes(id));
+        const [,scene,prompt,x,y,theme]=quiz.question(form,i);
+        assert.ok(scene && prompt && x && y && x!==y && theme);
+        scenes.add(scene);
+        assert.notEqual(last,theme);
+        last=theme;
+        topics.set(theme,(topics.get(theme)||0)+1);
+      });
+      assert.equal(topics.size,8);
+      for(const count of topics.values())assert.ok(count===2||count===3);
+      for(const pair of ['EI','SN','TF','JP']){
+        const group=form.filter(([id])=>id.split('-')[1]===pair);
+        assert.equal(group.length,5);
+        assert.ok([2,3].includes(group.filter(([,flip])=>flip).length));
+      }
+      recent.push(form.map(([id])=>id));
+      if(recent.length>3)recent.shift();
+    }
+    assert.equal(scenes.size,160);
+  }
+});
+
+test('MBTI option order scores all 16 outcomes and saved answers use the original questions',()=>{
+  const quiz=require('./public/types');
+  const {form}=quiz.draw({next:1,sets:[[]]});
+  const paper=form.map((_,i)=>quiz.question(form,i));
+  quiz.types.forEach(([code],index)=>{
+    const answers=paper.map(([key])=>code.includes(key[0])?0:1);
+    const saved=JSON.parse(JSON.stringify({form,answers}));
+    const r=quiz.score(saved.answers,saved.form);
+    assert.equal(r.code,code);
+    assert.equal(r.index,index);
+    for(const row of r.rows){
+      assert.equal(row.picks.length,5);
+      for(const p of row.picks){
+        const i=p.seq-1;
+        assert.equal(p.letter,row.letter);
+        assert.equal(p.scene,paper[i][1]);
+        assert.equal(p.prompt,paper[i][2]);
+        assert.equal(p.text,paper[i][3+answers[i]]);
+      }
+    }
+  });
+  const a=Array(20).fill(0);
+  assert.equal(quiz.score(a).rows[0].picks[0].scene,quiz.questions.find(([key])=>key.includes('E'))[1]);
+  for(const invalid of [null,form.slice(1),Array(20).fill(form[0]),[['unknown',true],...form.slice(1)],[[form[0][0],1],...form.slice(1)]]){
+    assert.equal(quiz.valid(a,invalid),false);
+  }
+  assert.equal(quiz.valid(Array(20),form),false);
+});
+
+test('MBTI browser keeps previous choices, rotates on restart and reload, and falls back if storage fills',()=>{
+  const read=name=>fs.readFileSync('public/'+name,'utf8');
+  const portal=read('portal.js');
+  const html=read('night.html');
+  const scripts=['mbti-bank.js','types.js','portal.js'];
+  const order=scripts.map(s=>html.indexOf('/static/'+s));
+  assert.ok(order[0]>=0 && order[0]<order[1] && order[1]<order[2]);
+  const code=[
+    read('mbti-bank.js'),read('types.js'),
+    portal.slice(portal.indexOf('function safeItem('),portal.indexOf('try{const saved=')),
+    portal.slice(portal.indexOf('function button('),portal.indexOf('function setPage(')),
+    portal.slice(portal.indexOf('const drawKey='),portal.indexOf('function getTooth(')),
+    portal.slice(portal.indexOf('function act(a)'),portal.indexOf('\n}',portal.indexOf('function act(a)'))+2)
+  ].join('\n');
+  const records=new Map();
+  function loadPage(writable=true){
+    const ctx=vm.createContext({
+      localStorage:{
+        getItem:k=>records.get(k),
+        setItem(k,v){if(!writable)throw Error('quota'); records.set(k,v)}
+      },
+      note(){},chord(){},tones:[],num:String,answers:[],
+      setPage(mode,html){ctx.rendered=html},showItem(v){ctx.result=v}
+    });
+    vm.runInContext(code,ctx);
+    return ctx;
+  }
+  const ids=ctx=>vm.runInContext('quizForm.map(([id])=>id)',ctx);
+  const ctx=loadPage();
+  ctx.act('quiz');
+  const original=ids(ctx);
+  const first=ctx.rendered;
+  assert.match(first,/换一组题/);
+  ctx.act('choose1');
+  assert.doesNotMatch(ctx.rendered,/换一组题/);
+  ctx.act('prev');
+  assert.match(ctx.rendered,/上次选择/);
+  assert.equal(ctx.rendered.replace('choice prior','choice').replace('上次选择','→'),first);
+  for(let i=0;i<20;i++)ctx.act('choose0');
+  const result=JSON.parse(JSON.stringify(ctx.result));
+  assert.ok(ctx.safeItem(result));
+  assert.ok(ctx.safeItem({...result,form:undefined}));
+  assert.equal(result.answers[0],0);
+  assert.deepEqual(result.form.map(([id])=>id),Array.from(original));
+  assert.equal(records.size,1);
+  assert.doesNotMatch([...records.values()][0],/answers/);
+  ctx.act('reset');
+  const next=ids(ctx);
+  const reopened=loadPage(false);
+  reopened.act('quiz');
+  const third=ids(reopened);
+  reopened.act('reset');
+  assert.equal(new Set([...original,...next,...third,...ids(reopened)]).size,80);
 });

@@ -6,6 +6,7 @@ const mountainType = (() => {
     ['TF','怎样做决定','思考','情感','衡量不同做法时，先检查理由和标准是否一致。','权衡不同做法时，先想这件事对每个人意味着什么。'],
     ['JP','如何安排生活','判断','感知','把时间和下一步定下来，会更自在。','保留临时调整的余地，会更自在。']
   ];
+  // 第一版山行题，仅用于读取原有收藏。
   const questions = [
     ['EI','忙了一周，终于放假。','怎样过今晚更能让你充电？','约朋友吃顿饭，边聊边放松','一个人散步，听听喜欢的歌'],
     ['JP','明天要去山里住两天。','出发前，你倾向于怎么安排？','先把路线和吃住的时间排好','订好住处，其他到了再商量'],
@@ -46,24 +47,102 @@ const mountainType = (() => {
     ['ENFJ','引灯人','照亮前路，也照见同行的人。','你会留意谁还有想法没说，也愿意把零散的期待串成一个共同目标。当同伴开始主动加入时，你往往最有动力。','听完大家的愿望，也说说这一次你自己的期待。'],
     ['ENTJ','掌舵人','认准远山，就知道往哪儿划。','你习惯和大家一起找出最值得到达的地方，再把时间和人手放到关键处。碰上岔路，你通常愿意把取舍说清楚。','拍板前请一位持不同意见的伙伴讲完他的方案。']
   ];
-  function valid(a) {
-    return Array.isArray(a) && a.length === questions.length && a.every(n=>n===0||n===1);
+  // 答卷只保存题号和当时的选项方向。旧收藏没有 form，仍按上面的固定 20 题解释。
+  const bank=typeof module!=='undefined' ? require('./mbti-bank') : mbtiBank;
+  const themes=Object.keys(bank);
+  const pairs=axes.map(([pair])=>pair);
+  const perAxis=5, size=perAxis*pairs.length;
+  const byId=new Map();
+  const pools=new Map();
+  for(const tag of themes){
+    for(const pair of pairs){
+      const key=tag+'-'+pair;
+      pools.set(key,bank[tag][pair].map((row,i)=>{
+        const id=key+'-'+i;
+        byId.set(id,{pair,row,theme:bank[tag].title});
+        return id;
+      }));
+    }
   }
-  function score(a) {
-    if(!valid(a)) throw new Error('请答完全部题目');
+  function shuffle(list){
+    const out=list.slice();
+    for(let i=out.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [out[i],out[j]]=[out[j],out[i]];
+    }
+    return out;
+  }
+  function balanced(ids){
+    if(!Array.isArray(ids)||ids.length!==size||new Set(ids).size!==size)return false;
+    return pairs.every(pair=>ids.filter(id=>byId.get(id)?.pair===pair).length===perAxis);
+  }
+  // 八轮轮换。每题池有 5 道，不同维度的起点相隔两个主题，每轮各主题出现 2 或 3 次。
+  function makeCycle(recent=[]){
+    const tags=shuffle(themes), dimensions=shuffle(pairs);
+    const queues=new Map();
+    for(const [key,ids] of pools){
+      // 新旧两轮题库交接时，刚做过的题排在后面。
+      queues.set(key,shuffle(ids).sort((a,b)=>recent.indexOf(a)-recent.indexOf(b)));
+    }
+    const sets=tags.map((_,round)=>{
+      const ids=[];
+      for(let block=0;block<perAxis;block++){
+        const group=shuffle(dimensions.map((pair,j)=>{
+          const tag=tags[(round+2*j+block)%tags.length];
+          return queues.get(tag+'-'+pair).shift();
+        }));
+        const last=byId.get(ids.at(-1));
+        if(last && byId.get(group[0]).theme===last.theme)group.push(group.shift());
+        ids.push(...group);
+      }
+      return ids;
+    });
+    return {sets,next:0};
+  }
+  function usable(cycle){
+    return cycle && Number.isInteger(cycle.next) && cycle.next>=0 && cycle.next<=themes.length &&
+      Array.isArray(cycle.sets) && cycle.sets.length===themes.length && cycle.sets.every(balanced) &&
+      new Set(cycle.sets.flat()).size===byId.size;
+  }
+  function draw(history){
+    let cycle=usable(history)?history:makeCycle();
+    if(cycle.next===themes.length)cycle=makeCycle(cycle.sets.slice(-3).flat());
+    const ids=cycle.sets[cycle.next];
+    const flipped=new Set();
+    for(const pair of pairs){
+      const pool=shuffle(ids.filter(id=>byId.get(id).pair===pair));
+      pool.slice(0,Math.random()<.5?2:3).forEach(id=>flipped.add(id));
+    }
+    return {form:ids.map(id=>[id,flipped.has(id)]),history:{sets:cycle.sets,next:cycle.next+1}};
+  }
+  function question(form,i){
+    if(form===undefined)return questions[i];
+    const [id,flip]=form[i];
+    const {pair,row:[scene,prompt,x,y],theme}=byId.get(id);
+    return flip?[pair[1]+pair[0],scene,prompt,y,x,theme]:[pair,scene,prompt,x,y,theme];
+  }
+  function valid(a,form) {
+    if(!Array.isArray(a)||a.length!==size||!Array.from(a).every(n=>n===0||n===1))return false;
+    if(form===undefined)return true;
+    return Array.isArray(form)&&form.length===size&&form.every(entry=>Array.isArray(entry)&&
+      entry.length===2&&typeof entry[1]==='boolean')&&balanced(form.map(([id])=>id));
+  }
+  function score(a,form) {
+    if(!valid(a,form)) throw new Error('请答完全部题目');
+    const paper=a.map((_,i)=>question(form,i));
     const rows = axes.map(([pair,topic,left,right,ltext,rtext])=>{
       const picks=[];
-      questions.forEach(([key,scene,prompt,x,y],i)=>{
-        if(pair.includes(key[0])) picks.push({seq:i+1,scene,text:[x,y][a[i]],letter:key[a[i]]});
+      paper.forEach(([key,scene,prompt,x,y],i)=>{
+        if(pair.includes(key[0])) picks.push({seq:i+1,scene,prompt,text:[x,y][a[i]],letter:key[a[i]]});
       });
       const count=picks.filter(p=>p.letter===pair[0]).length;
-      const side=count>2?0:1;
+      const side=count>perAxis/2?0:1;
       return {pair,topic,left,right,count,picks,letter:pair[side],name:side?right:left,detail:side?rtext:ltext};
     });
     const code=rows.map(row=>row.letter).join('');
     const index=types.findIndex(t=>t[0]===code);
     return {index,code,rows,card:types[index]};
   }
-  return {questions,types,score,valid};
+  return {questions,types,score,valid,draw,question,size,bankSize:byId.size};
 })();
 if(typeof module!=='undefined') module.exports=mountainType;
