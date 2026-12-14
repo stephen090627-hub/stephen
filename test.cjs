@@ -59,7 +59,7 @@ test('home, scripts, paipan, fallback and invalid inputs',async t=>{
     return fetch(origin+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
   }
   const html=await (await get('/')).text();
-  assert(html.includes('弹弹乐'));
+  assert(html.includes('牙牌弹弹乐'));
   assert(html.includes('八字命理') && html.includes('十二星座'));
   let js='';
   for(const [,src] of html.matchAll(/(?:src|href)="(\/static\/[^"]+)"/g)){

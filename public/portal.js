@@ -66,7 +66,7 @@ function astroIcon(i){
 function home(){
  active=null;
  const paths=[
-   ['弹弹乐 · 求一签','拉杆发射，求一支牙牌签','game'],
+   ['牙牌弹弹乐','拉杆发射，求一支牙牌签','game'],
    ['MBTI 十六型人格',mountainType.bankSize+' 题中随机抽 '+mountainType.size+' 题','quiz'],
    ['八字命理','排四柱，观五行与大运','/paipan'],
    ['紫微斗数','转动十二宫，读懂你的星盘','/ziwei'],
@@ -81,7 +81,7 @@ function home(){
 }
 function game(){
  active=null;run=null;power=0;
- setPage('play','<section class="view grid game"><div class="game-left"><div class="kicker">问 事　·　七 签 台</div><h1 tabindex="-1">弹弹乐 · 求一签</h1><p class="intro">默念心事，下拉右侧红杆，松手发射金珠。</p><div class="group" role="group" aria-label="想问的主题">'+
+ setPage('play','<section class="view grid game"><div class="game-left"><div class="kicker">问 事　·　七 签 台</div><h1 tabindex="-1">牙牌弹弹乐</h1><p class="intro">默念心事，下拉右侧红杆，松手发射金珠。</p><div class="group" role="group" aria-label="想问的主题">'+
  subjects.map((txt,i)=>'<button data-go="topic'+i+'" aria-pressed="'+(topic===i)+'">问'+txt+'</button>').join('')+
  '</div><div class="power"><div class="meter"><b style="width:0" id="strength"></b></div><div class="status" role="status" id="status">金珠落入哪一槽，便揭开哪一签。</div></div>'+
  '<div class="actions">'+button('fire','轻点发射　↑','gold')+button('home','回到渡口')+'</div><p class="small">落槽定签别，碰钉轨迹选取《牙牌神数》卦意，绘成专属符纹。</p></div>'+
@@ -290,7 +290,7 @@ function act(a){
  else if(a==='why')why();
  else if(a==='insight')insight();
  else if(a==='ask0'||a==='ask1')askMore(Number(a.slice(-1)));
- else if(a==='about')modal('渡口小记','<p><b>弹弹乐 · 求签</b><br>选一个主题，心里默念一件事。向下拖红色拉杆，松手发射。也能直接点「轻点发射」，或在签台页按空格。落槽后自动揭签。每槽配两组《牙牌神数》卦意，碰钉轨迹的记号数决定选哪组。签面可查看三数和书中意象。</p><p><b>MBTI 十六型人格</b><br>从 160 道原创题里随机抽 20 道，涵盖日常、朋友、工作、旅行、兴趣、城市、亲密相处和星际奇遇。每个维度 5 题，完成后点「看四维解读」可逐题核对。仅供自我探索，非官方测评。</p><p><b>十二星座</b><br>聚会时轮流选星座和性别，一部手机就能随机配对玩真心话大冒险。同星座也能加入，每轮换搭档。切到「单人 / 双人问答」还可以查星座、抽话题、猜答案。</p><p><b>八字命理与紫微斗数</b><br>用公历生日和出生时间排四柱或十二宫。紫微转盘随机选一宫开始解读。切换到完整命盘，点选任一宫位，就能同时看到三合宫与对宫。</p><p class="small">签文与问答由本站创作。AI 追问由服务器按卡片和预设问题生成，可复用相同结果。为减少重题，浏览器会记住抽题进度。只有主动收藏后才会在本机保存签纹或答题选项。</p>'+button('dismiss','明白了','gold'));
+ else if(a==='about')modal('渡口小记','<p><b>牙牌弹弹乐</b><br>选一个主题，心里默念一件事。向下拖红色拉杆，松手发射。也能直接点「轻点发射」，或在签台页按空格。落槽后自动揭签。每槽配两组《牙牌神数》卦意，碰钉轨迹的记号数决定选哪组。签面可查看三数和书中意象。</p><p><b>MBTI 十六型人格</b><br>从 160 道原创题里随机抽 20 道，涵盖日常、朋友、工作、旅行、兴趣、城市、亲密相处和星际奇遇。每个维度 5 题，完成后点「看四维解读」可逐题核对。仅供自我探索，非官方测评。</p><p><b>十二星座</b><br>聚会时轮流选星座和性别，一部手机就能随机配对玩真心话大冒险。同星座也能加入，每轮换搭档。切到「单人 / 双人问答」还可以查星座、抽话题、猜答案。</p><p><b>八字命理与紫微斗数</b><br>用公历生日和出生时间排四柱或十二宫。紫微转盘随机选一宫开始解读。切换到完整命盘，点选任一宫位，就能同时看到三合宫与对宫。</p><p class="small">签文与问答由本站创作。AI 追问由服务器按卡片和预设问题生成，可复用相同结果。为减少重题，浏览器会记住抽题进度。只有主动收藏后才会在本机保存签纹或答题选项。</p>'+button('dismiss','明白了','gold'));
  else if(a.startsWith('view'))showItem(sessionItems[+a.slice(4)]);
  else if(a.startsWith('forget')){let i=+a.slice(6);modal('移除此项收藏？','<p>'+itemLabel(sessionItems[i])+' 将从本机收藏册移除。已经下载的图片会保留。</p><div class="actions">'+button('album','取消','mini')+button('confirm'+i,'确认移除','mini')+'</div>')}
  else if(a.startsWith('confirm')){sessionItems.splice(+a.slice(7),1);persist();if(active&&!saved(active)&&$('image'))document.querySelector('[data-go="save"]').textContent='收藏';album()}
